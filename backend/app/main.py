@@ -21,6 +21,8 @@ jobs = JobManager(storage, build_provider(settings), settings)
 printer = build_print_service()
 sharer = build_share_service(settings)
 SPEAKERS_PATH = Path(__file__).resolve().parent / "assets" / "speakers.json"
+SPEAKERS_DIR = Path(__file__).resolve().parent / "assets" / "speakers"
+SPEAKERS_DIR.mkdir(parents=True, exist_ok=True)
 
 
 @asynccontextmanager
@@ -34,6 +36,7 @@ app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_me
 app.mount("/static/backgrounds", StaticFiles(directory=BACKGROUNDS_DIR), name="backgrounds")
 app.mount("/static/outfits", StaticFiles(directory=OUTFITS_DIR), name="outfits")
 app.mount("/static/style-references", StaticFiles(directory=STYLE_REFERENCES_DIR), name="style-references")
+app.mount("/static/speakers", StaticFiles(directory=SPEAKERS_DIR), name="speakers")
 
 
 @app.get("/health")

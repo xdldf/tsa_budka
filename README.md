@@ -72,6 +72,20 @@ The root `booth.config.toml` controls the QW410 queue, print quality and camera
 countdown. Output format is selected per visitor and is no longer fixed by that
 file.
 
+## Import speaker photos
+
+Transparent speaker cutouts can be imported in one batch. The importer matches
+files to `speakers.json` by the person's name, removes the light edge by changing
+only the alpha channel, saves the processed PNG files under the bot's static
+assets, and writes their public URLs into the speaker catalog:
+
+```bash
+python3 tools/import_speaker_photos.py "/path/to/photo_png"
+```
+
+Numbered alternatives and suffixes such as `__jpg` are recognized automatically.
+Use `--edge-px N` to override the adaptive inward alpha correction.
+
 ## QW410 experimental single-cut tool
 
 `tools/print_single_strip.py` is preserved from the printer experiments. It is
