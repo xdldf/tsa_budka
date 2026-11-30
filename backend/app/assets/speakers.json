@@ -15,7 +15,7 @@
     "id": "speaker-003",
     "name": "Роман Шульгинов",
     "regalia": "Вице-президент по отраслевым решениям ПАО «Ростелеком»",
-    "photo": "/static/speakers/speaker-003.png"
+    "photo": null
   },
   {
     "id": "speaker-004",
@@ -27,13 +27,13 @@
     "id": "speaker-005",
     "name": "Владимир Трещиков",
     "regalia": "Генеральный директор Т8",
-    "photo": "/static/speakers/speaker-005.png"
+    "photo": null
   },
   {
     "id": "speaker-006",
     "name": "Яна Яремчук",
     "regalia": "Начальник управления по информатизации и развитию бизнес-процессов АК «АЛРОСА» (ПАО)",
-    "photo": "/static/speakers/speaker-006.png"
+    "photo": null
   },
   {
     "id": "speaker-007",
@@ -45,7 +45,7 @@
     "id": "speaker-008",
     "name": "Денис Варченко",
     "regalia": "Директор по развитию бизнеса в регионах Сибирь и Дальний Восток ООО «Софтлайн»",
-    "photo": "/static/speakers/speaker-008.png"
+    "photo": null
   },
   {
     "id": "speaker-009",
@@ -63,19 +63,19 @@
     "id": "speaker-011",
     "name": "Никита Кораблёв",
     "regalia": "Руководитель направления Astra Xplatform ПАО «Группа Астра»",
-    "photo": "/static/speakers/speaker-011.png"
+    "photo": null
   },
   {
     "id": "speaker-012",
     "name": "Дмитрий Антонов",
     "regalia": "Директор направления систем резервного копирования ООО «Киберпротект»",
-    "photo": "/static/speakers/speaker-012.png"
+    "photo": null
   },
   {
     "id": "speaker-013",
     "name": "Ирина Анасенко",
     "regalia": "Руководитель отдела импортозамещения АК «АЛРОСА» (ПАО)",
-    "photo": "/static/speakers/speaker-013.png"
+    "photo": null
   },
   {
     "id": "speaker-014",
@@ -99,7 +99,7 @@
     "id": "speaker-017",
     "name": "Даниил Филипенко",
     "regalia": "Заместитель генерального директора ООО «Эйч Ти Эс»",
-    "photo": "/static/speakers/speaker-017.png"
+    "photo": null
   },
   {
     "id": "speaker-018",
@@ -117,13 +117,13 @@
     "id": "speaker-020",
     "name": "Дмитрий Якунин",
     "regalia": "Директор проектов проектного офиса TEA NEXT ПАО «Ростелеком»",
-    "photo": "/static/speakers/speaker-020.png"
+    "photo": null
   },
   {
     "id": "speaker-021",
     "name": "Владимир Волошин",
     "regalia": "Советник министра экономического развития Российской Федерации",
-    "photo": "/static/speakers/speaker-021.png"
+    "photo": null
   },
   {
     "id": "speaker-022",
@@ -183,7 +183,7 @@
     "id": "speaker-031",
     "name": "Артем Базыль",
     "regalia": "Директор департамента по развитию корпоративного бизнеса Дальнего Востока и Сибири ПАО «МегаФон»",
-    "photo": "/static/speakers/speaker-031.png"
+    "photo": null
   },
   {
     "id": "speaker-032",
@@ -213,7 +213,7 @@
     "id": "speaker-036",
     "name": "Максим Терещенко",
     "regalia": "Глава Нерюнгринского района Республики Саха (Якутия)",
-    "photo": "/static/speakers/speaker-036.png"
+    "photo": null
   },
   {
     "id": "speaker-037",
@@ -237,7 +237,7 @@
     "id": "speaker-040",
     "name": "Даврон Абдумуминов",
     "regalia": "Руководитель направления «Центр индустриальных продуктов и решений» ПАО «МТС»",
-    "photo": "/static/speakers/speaker-040.png"
+    "photo": null
   },
   {
     "id": "speaker-041",
@@ -273,7 +273,7 @@
     "id": "speaker-046",
     "name": "Евгений Нежданов",
     "regalia": "Провайдер федеральных проектов «Подготовка кадров для ИТ-индустрии» и «Кадры для БАС», «Профессии будущего», «Кадры для цифровой экономики»",
-    "photo": "/static/speakers/speaker-046.png"
+    "photo": null
   },
   {
     "id": "speaker-047",
@@ -315,7 +315,7 @@
     "id": "speaker-053",
     "name": "Дмитрий Папсуев",
     "regalia": "Директор АНО «РКЦ «Цифровой Регион», Хабаровский край",
-    "photo": "/static/speakers/speaker-053.png"
+    "photo": null
   },
   {
     "id": "speaker-054",
@@ -333,7 +333,7 @@
     "id": "speaker-056",
     "name": "Дмитрий Андреев",
     "regalia": "Директор ГБУ РС(Я) «Бюро технической инвентаризации»",
-    "photo": "/static/speakers/speaker-056.png"
+    "photo": null
   },
   {
     "id": "speaker-057",
@@ -351,7 +351,7 @@
     "id": "speaker-059",
     "name": "Владимир Сивцев",
     "regalia": "Министр транспорта и дорожного хозяйства Республики Саха (Якутия)",
-    "photo": "/static/speakers/speaker-059.png"
+    "photo": null
   },
   {
     "id": "speaker-060",
@@ -369,13 +369,13 @@
     "id": "speaker-062",
     "name": "Надежда Филиппова",
     "regalia": "Заместитель генерального директора по науке ФИЦ ЯНЦ СО РАН, доктор технических наук, профессор МАДИ и СВФУ",
-    "photo": "/static/speakers/speaker-062.png"
+    "photo": null
   },
   {
     "id": "speaker-063",
     "name": "Сахаяна Павлова",
     "regalia": "Заместитель министра сельского хозяйства и продовольственной политики Республики Саха (Якутия)",
-    "photo": "/static/speakers/speaker-063.png"
+    "photo": null
   },
   {
     "id": "speaker-064",
@@ -447,7 +447,7 @@
     "id": "speaker-075",
     "name": "Нюргуна Соколова",
     "regalia": "Министр образования и науки Республики Саха (Якутия)",
-    "photo": "/static/speakers/speaker-075.png"
+    "photo": null
   },
   {
     "id": "speaker-076",
@@ -459,13 +459,13 @@
     "id": "speaker-077",
     "name": "Никита Янченко",
     "regalia": "Руководитель направления по работе с государственным сектором ООО «ГЕОСКАН»",
-    "photo": "/static/speakers/speaker-077.png"
+    "photo": null
   },
   {
     "id": "speaker-078",
     "name": "Алексей Половинкин",
     "regalia": "Генеральный директор образовательной платформы «Цифриум»",
-    "photo": "/static/speakers/speaker-078.png"
+    "photo": null
   },
   {
     "id": "speaker-079",
@@ -483,7 +483,7 @@
     "id": "speaker-081",
     "name": "Яна Наумова",
     "regalia": "Заместитель министра ГОиОБЖН Республики Саха (Якутия)",
-    "photo": "/static/speakers/speaker-081.png"
+    "photo": null
   },
   {
     "id": "speaker-082",
@@ -507,7 +507,7 @@
     "id": "speaker-085",
     "name": "Юлия Поволоцкая",
     "regalia": "Генеральный директор Московского венчурного фонда, г. Москва",
-    "photo": "/static/speakers/speaker-085.png"
+    "photo": null
   },
   {
     "id": "speaker-086",
@@ -519,13 +519,13 @@
     "id": "speaker-087",
     "name": "Анна Рябова",
     "regalia": "Начальник Секретариата Парка высоких технологий, Республика Беларусь",
-    "photo": "/static/speakers/speaker-087.png"
+    "photo": null
   },
   {
     "id": "speaker-088",
     "name": "Магжан Мадиев",
     "regalia": "Генеральный директор «Астана Хаб», Республика Казахстан",
-    "photo": "/static/speakers/speaker-088.png"
+    "photo": null
   },
   {
     "id": "speaker-089",
@@ -567,7 +567,7 @@
     "id": "speaker-095",
     "name": "Ян Чибисов",
     "regalia": "Руководитель Центра авиационно-космических технологий Фонда перспективных исследований",
-    "photo": "/static/speakers/speaker-095.png"
+    "photo": null
   },
   {
     "id": "speaker-096",
@@ -603,7 +603,7 @@
     "id": "speaker-101",
     "name": "Сергей Пухов",
     "regalia": "Заместитель начальника Центра развития платформенных сервисов ЦБ РФ",
-    "photo": "/static/speakers/speaker-101.png"
+    "photo": null
   },
   {
     "id": "speaker-102",
@@ -675,7 +675,7 @@
     "id": "speaker-113",
     "name": "Ольга Акинфиева",
     "regalia": "Директор по корпоративным финансам и IR ПАО «Инкаб Холдинг»",
-    "photo": "/static/speakers/speaker-113.png"
+    "photo": null
   },
   {
     "id": "speaker-114",
@@ -705,7 +705,7 @@
     "id": "speaker-118",
     "name": "Дмитрий Кольцов",
     "regalia": "Руководитель студии «Магдис»",
-    "photo": "/static/speakers/speaker-118.png"
+    "photo": null
   },
   {
     "id": "speaker-119",
@@ -771,7 +771,7 @@
     "id": "speaker-129",
     "name": "Сергей Марков",
     "regalia": "Директор по развитию технологий искусственного интеллекта — начальник управления Департамента развития искусственного интеллекта и машинного обучения ПАО «Сбербанк»",
-    "photo": "/static/speakers/speaker-129.png"
+    "photo": null
   },
   {
     "id": "speaker-130",
@@ -789,19 +789,19 @@
     "id": "speaker-132",
     "name": "Андрей Байда",
     "regalia": "Вице-президент по устойчивому развитию Государственной корпорации развития ВЭБ.РФ",
-    "photo": "/static/speakers/speaker-132.png"
+    "photo": null
   },
   {
     "id": "speaker-133",
     "name": "Пётр Бурцев",
     "regalia": "Генеральный директор ООО «Сахавизион»",
-    "photo": "/static/speakers/speaker-133.png"
+    "photo": null
   },
   {
     "id": "speaker-134",
     "name": "Кирилл Евсеенко",
     "regalia": "Технический директор ООО «Звук»",
-    "photo": "/static/speakers/speaker-134.png"
+    "photo": null
   },
   {
     "id": "speaker-135",
@@ -969,7 +969,7 @@
     "id": "speaker-162",
     "name": "Пётр Хики",
     "regalia": "Основатель мультимедийной студии Sreda",
-    "photo": "/static/speakers/speaker-162.jpg"
+    "photo": null
   },
   {
     "id": "speaker-163",
@@ -993,7 +993,7 @@
     "id": "speaker-166",
     "name": "Георгий Андреев",
     "regalia": "Министр предпринимательства, торговли и туризма РС (Я)",
-    "photo": "/static/speakers/speaker-166.png"
+    "photo": null
   },
   {
     "id": "speaker-167",

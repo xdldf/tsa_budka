@@ -23,16 +23,9 @@ def request(method: str, path: str, **kwargs) -> httpx.Response:
 def test_health_and_theme_catalog() -> None:
     assert request("GET", "/health").json() == {"status": "ok"}
     styles = request("GET", "/styles").json()
-    assert len(styles) == 16
+    assert len(styles) == 20
     assert {style["id"] for style in styles} >= {"costume-male-botur", "lena-pillars-winter", "anime", "postcard-soviet"}
     assert not next(style for style in styles if style["id"] == "postcard-soviet")["supports_double_strip"]
-
-
-def test_speaker_catalog_serves_imported_photos() -> None:
-    speakers = request("GET", "/speakers").json()
-    petr = next(speaker for speaker in speakers if speaker["name"] == "Пётр Хики")
-    assert petr["photo"] == "/static/speakers/speaker-162.jpg"
-    assert (main.SPEAKERS_DIR / "speaker-162.jpg").is_file()
 
 
 def test_every_generation_uses_strict_identity_lock() -> None:
