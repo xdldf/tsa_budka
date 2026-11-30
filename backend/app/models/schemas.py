@@ -42,6 +42,13 @@ class Style(BaseModel):
     supports_double_strip: bool = True
 
 
+class Speaker(BaseModel):
+    id: str
+    name: str
+    regalia: str = ""
+    photo: str | None = None
+
+
 class CaptureResponse(BaseModel):
     image_id: UUID
     image_url: str

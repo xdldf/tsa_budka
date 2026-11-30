@@ -1,4 +1,6 @@
 from contextlib import asynccontextmanager
+import json
+from pathlib import Path
 import subprocess
 from uuid import UUID
 
@@ -9,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.core.booth_config import booth_config
 from app.core.config import settings
-from app.models import CaptureResponse, GenerateRequest, JobResponse, PhotoFormat, PrintRequest, ShareResponse
+from app.models import CaptureResponse, GenerateRequest, JobResponse, PhotoFormat, PrintRequest, ShareResponse, Speaker
 from app.services import JobManager, StorageService, build_print_service, build_provider, build_share_service
 from app.services.image_provider import BACKGROUNDS_DIR, OUTFITS_DIR, STYLE_REFERENCES_DIR
 from app.services.styles import STYLES
@@ -18,6 +20,7 @@ storage = StorageService(settings.storage_dir)
 jobs = JobManager(storage, build_provider(settings), settings)
 printer = build_print_service()
 sharer = build_share_service(settings)
+SPEAKERS_PATH = Path(__file__).resolve().parent / "assets" / "speakers.json"
 
 
 @asynccontextmanager
@@ -54,6 +57,13 @@ async def get_styles():
         item = style.model_copy()
         result.append(item)
     return result
+
+
+@app.get("/speakers", response_model=list[Speaker])
+async def get_speakers() -> list[Speaker]:
+    """Return the complete forum speaker catalog; photo is optional."""
+    with SPEAKERS_PATH.open(encoding="utf-8") as source:
+        return [Speaker.model_validate(item) for item in json.load(source)]
 
 
 @app.post("/capture", response_model=CaptureResponse)
