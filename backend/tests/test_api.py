@@ -122,6 +122,18 @@ def test_format_normalization_and_six_photo_composition(tmp_path: Path) -> None:
         assert [sheet.getpixel(point) for point in ((300, 300), (300, 900), (300, 1500), (900, 300), (900, 900), (900, 1500))] == colors
 
 
+def test_square_normalization_crops_without_white_matte(tmp_path: Path) -> None:
+    path = tmp_path / "portrait.png"
+    Image.new("RGB", (800, 1200), (25, 100, 175)).save(path)
+
+    normalize_to_format(path, "square")
+
+    with Image.open(path) as image:
+        assert image.size == (1200, 1200)
+        assert image.getpixel((0, 600)) == (25, 100, 175)
+        assert image.getpixel((1199, 600)) == (25, 100, 175)
+
+
 def test_print_targets_result_image(monkeypatch, tmp_path: Path) -> None:
     printed: list[str] = []
     class FakePrinter:
