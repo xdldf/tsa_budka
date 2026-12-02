@@ -41,8 +41,25 @@ Create ONE standalone portrait illustration of the PERSON for insertion into the
 the stickerpack. Match the other stickers' visual language precisely: polished friendly event mascot/key-art,
 deep navy and vivid electric blue, cyan highlights, small lime accents, bold clean shapes, smooth graphic shading,
 crisp dark-blue contour and a premium die-cut sticker finish. Make the same person immediately recognizable.
-Use a centered chest-up composition, looking at the camera, with the head and shoulders safely inside the canvas.
-Do not include a frame, border, speech bubble, text, logo, watermark, background pattern or any other sticker.
+
+STRONG ILLUSTRATION STYLE — MANDATORY:
+The result must look unmistakably hand-drawn and graphic, NOT like a photograph with a color filter. Translate the
+person into a premium 2D animated sticker character using simplified confident shapes, crisp navy linework,
+expressive but identity-accurate facial planes, 3-5 step cel shading, controlled electric-blue highlights, cyan rim
+light and a few lime accent details. Render hair as designed graphic locks and grouped highlight shapes; render skin
+with clean illustrated color planes rather than photographic texture. Use the same polished vector-like finish,
+high contrast and playful dimensionality as the cat mascot, aurora, landscape and drone stickers in the reference.
+Keep the treatment sophisticated and event-ready rather than childish. Do NOT output photorealistic skin, camera
+optics, bokeh, soft beauty retouching, an airbrushed portrait, or a merely color-graded source photo.
+Use a tight centered chest-up composition, looking at the camera. The person must be large and dominant: head,
+shoulders and upper torso should occupy approximately 85-95% of the canvas while remaining safely inside it.
+
+FULL-BLEED FRAME — MANDATORY:
+Fill the ENTIRE square canvas from edge to edge with finished artwork. Continue the matching deep navy/electric-blue
+illustrated event environment behind the person all the way to every edge. There must be NO white, transparent,
+blank, neutral or unfinished area anywhere in the output. Do not make a small die-cut portrait floating on white.
+The final artwork must completely fill the destination window when center-cropped. Do not include an additional
+frame, border, speech bubble, text, logo, watermark, background pattern or any other sticker.
 
 CRITICAL IMMUTABILITY RULE — HIGHEST PRIORITY:
 DO NOT EDIT, REDRAW, RECREATE, MOVE, REMOVE, RECOLOR, COVER, CROP OR OTHERWISE CHANGE ANY EXISTING STICKER OR ANY

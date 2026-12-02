@@ -37,6 +37,8 @@ def test_every_generation_uses_strict_identity_lock() -> None:
 def test_stickerpack_prompt_forbids_editing_existing_stickers() -> None:
     assert "DO NOT EDIT, REDRAW, RECREATE, MOVE, REMOVE, RECOLOR, COVER, CROP" in STICKERPACK_PROMPT
     assert "ALL OTHER STICKERS MUST REMAIN EXACTLY" in STICKERPACK_PROMPT
+    assert "NOT like a photograph with a color filter" in STICKERPACK_PROMPT
+    assert "3-5 step cel shading" in STICKERPACK_PROMPT
 
 
 def test_stickerpack_composition_changes_only_empty_portrait_area(tmp_path: Path) -> None:

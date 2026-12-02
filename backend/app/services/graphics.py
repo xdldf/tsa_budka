@@ -10,9 +10,11 @@ from app.core.booth_config import load_booth_config
 # Rendered full-width as-is so it always spans the whole photo.
 FOOTER_GRAPHIC = Path(__file__).resolve().parent.parent / "assets" / "graphics" / "footer.png"
 STICKERPACK_TEMPLATE = Path(__file__).resolve().parent.parent / "assets" / "stickerpack" / "a5-template.png"
-# Interior of the only intentionally empty sticker on the 3496x4961 master.
+# Full white interior of the only intentionally empty sticker on the
+# 3496x4961 master.  The bounds stop on the antialiased inner edge of the
+# blue frame, so the generated artwork reaches the frame without covering it.
 # No pixels outside this rectangle are ever modified.
-STICKERPACK_PORTRAIT_BOX = (1926, 1850, 2885, 2768)
+STICKERPACK_PORTRAIT_BOX = (1925, 1818, 2887, 2778)
 
 
 def _parse_aspect(value: str) -> float:

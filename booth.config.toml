@@ -179,12 +179,10 @@ countdown_seconds = 5
 # `media` должен совпадать с именем A5 без полей в драйвере принтера.
 [stickerpack_print]
 enabled = true
-# Пустое значение использует системный принтер по умолчанию. Либо укажите
-# точное имя очереди A5 из `lpstat -p`.
-queue = ""
+queue = "HP_OfficeJet_200_Mobile_Series_C94999"
 media = "A5.Borderless"
 width_px = 3496
 height_px = 4961
 dpi = 600
 timeout = 120
-options = "print-color-mode=color print-quality=high"
+options = "MediaType=Stationery ColorModel=RGB OutputBin=FaceUp cupsPrintQuality=High print-content-optimize=auto cupsRenderingIntent=auto print-scaling=none"
