@@ -40,7 +40,7 @@ class StickerpackPrintConfig(BaseModel):
     height_px: int = 4961
     dpi: int = 600
     timeout: int = 120
-    options: str = "print-color-mode=color print-quality=high"
+    options: str = "media-type=photographic-glossy print-color-mode=color print-quality=high"
 
 
 class TimerConfig(BaseModel):

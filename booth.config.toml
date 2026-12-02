@@ -185,4 +185,4 @@ width_px = 3496
 height_px = 4961
 dpi = 600
 timeout = 120
-options = "MediaType=Stationery ColorModel=RGB OutputBin=FaceUp cupsPrintQuality=High print-content-optimize=auto cupsRenderingIntent=auto print-scaling=none"
+options = "media-type=photographic-glossy ColorModel=RGB OutputBin=FaceUp cupsPrintQuality=High print-content-optimize=auto cupsRenderingIntent=auto print-scaling=none"
