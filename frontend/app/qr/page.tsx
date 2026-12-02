@@ -9,7 +9,7 @@ import { useBoothStore } from "@/store/booth";
 
 export default function QrPage() {
   const router = useRouter();
-  const shareUrl = useBoothStore((state) => state.shareUrl);
+  const { shareUrl, mode } = useBoothStore();
 
   useEffect(() => {
     if (!shareUrl) router.replace("/");
@@ -22,8 +22,8 @@ export default function QrPage() {
       <HomeButton />
       <section className="kiosk-screen kiosk-screen-portrait flex h-[100svh] flex-col">
         <header className="shrink-0 pb-8 pt-4 text-center">
-          <h1 className="m-0 text-4xl font-bold">Заберите фото</h1>
-          <p className="mb-0 mt-3 text-lg text-white/65">Отсканируйте QR-код камерой телефона, чтобы скачать фотографию</p>
+          <h1 className="m-0 text-4xl font-bold">{mode === "stickerpack" ? "Заберите стикерпак" : "Заберите фото"}</h1>
+          <p className="mb-0 mt-3 text-lg text-white/65">Отсканируйте QR-код камерой телефона, чтобы скачать {mode === "stickerpack" ? "стикерпак" : "фотографию"}</p>
         </header>
         <div className="flex min-h-0 flex-1 items-center justify-center">
           <div className="qr-code flex items-center justify-center rounded-[32px] bg-white p-6 shadow-2xl">

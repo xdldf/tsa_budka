@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.core.booth_config import booth_config
 from app.core.config import settings
-from app.models import CaptureResponse, GenerateRequest, JobResponse, PhotoFormat, PrintRequest, ShareResponse, Speaker
+from app.models import CaptureResponse, GenerateRequest, JobResponse, PhotoFormat, PrintRequest, ProductType, ShareResponse, Speaker
 from app.services import JobManager, StorageService, build_print_service, build_provider, build_share_service
 from app.services.image_provider import BACKGROUNDS_DIR, OUTFITS_DIR, STYLE_REFERENCES_DIR
 from app.services.styles import STYLES
@@ -89,12 +89,13 @@ async def generate(payload: GenerateRequest) -> JobResponse:
         raise HTTPException(422, f"Format {payload.photo_format} requires {expected} photo(s)")
     if any(not storage.path_for(image_id) for image_id in payload.image_ids):
         raise HTTPException(404, "Image not found")
-    if not any(style.id == payload.style_id for style in STYLES):
-        raise HTTPException(404, "Style not found")
-    style = next(style for style in STYLES if style.id == payload.style_id)
-    if payload.photo_format == PhotoFormat.DOUBLE_STRIP and not style.supports_double_strip:
-        raise HTTPException(422, "Double photo strip is not available for this style")
-    return jobs.response(jobs.start_generation(payload.image_ids, payload.style_id, payload.photo_format))
+    if payload.product_type == ProductType.PHOTO:
+        if not payload.style_id or not any(style.id == payload.style_id for style in STYLES):
+            raise HTTPException(404, "Style not found")
+        style = next(style for style in STYLES if style.id == payload.style_id)
+        if payload.photo_format == PhotoFormat.DOUBLE_STRIP and not style.supports_double_strip:
+            raise HTTPException(422, "Double photo strip is not available for this style")
+    return jobs.response(jobs.start_generation(payload.image_ids, payload.style_id, payload.photo_format, payload.product_type))
 
 
 @app.get("/status/{job_id}", response_model=JobResponse)
@@ -121,10 +122,14 @@ async def print_photo(payload: PrintRequest) -> JobResponse:
     path = storage.path_for(job.result_image_id)
     if not path:
         raise HTTPException(404, "Image not found")
-    if not booth_config.print.enabled:
+    print_enabled = booth_config.stickerpack_print.enabled if job.product_type == ProductType.STICKERPACK else booth_config.print.enabled
+    if not print_enabled:
         raise HTTPException(503, "Печать отключена в настройках фотобудки. / Printing is disabled in booth settings.")
     try:
-        await printer.print_image(path)
+        if job.product_type == ProductType.STICKERPACK:
+            await printer.print_stickerpack(path)
+        else:
+            await printer.print_image(path)
     except FileNotFoundError:
         raise HTTPException(503, "Принтер недоступен. Проверьте подключение и CUPS. / Printer unavailable. Check connection and CUPS.") from None
     except subprocess.TimeoutExpired:

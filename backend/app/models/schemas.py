@@ -21,6 +21,11 @@ class PhotoFormat(StrEnum):
     DOUBLE_STRIP = "double_strip"
 
 
+class ProductType(StrEnum):
+    PHOTO = "photo"
+    STICKERPACK = "stickerpack"
+
+
 class Style(BaseModel):
     id: str
     name: str
@@ -56,8 +61,9 @@ class CaptureResponse(BaseModel):
 
 class GenerateRequest(BaseModel):
     image_ids: list[UUID] = Field(min_length=1, max_length=6)
-    style_id: str
-    photo_format: PhotoFormat
+    style_id: str | None = None
+    photo_format: PhotoFormat = PhotoFormat.PORTRAIT
+    product_type: ProductType = ProductType.PHOTO
 
 
 class PrintRequest(BaseModel):
@@ -83,6 +89,7 @@ class Job(BaseModel):
     source_image_ids: list[UUID]
     style_id: str | None = None
     photo_format: PhotoFormat = PhotoFormat.PORTRAIT
+    product_type: ProductType = ProductType.PHOTO
     result_image_id: UUID | None = None
     attempt: int = 0
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))

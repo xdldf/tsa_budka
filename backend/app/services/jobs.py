@@ -8,8 +8,8 @@ from pathlib import Path
 from uuid import UUID, uuid4
 
 from app.core.config import Settings
-from app.models import Job, JobResponse, JobState, PhotoFormat
-from app.services.graphics import normalize_to_format
+from app.models import Job, JobResponse, JobState, PhotoFormat, ProductType
+from app.services.graphics import compose_stickerpack, normalize_to_format
 from app.services.image_provider import ImageProvider
 from app.services.storage import StorageService
 from app.services.styles import get_style
@@ -36,15 +36,15 @@ class JobManager:
     def response(self, job: Job) -> JobResponse:
         return JobResponse(job_id=job.id, state=job.state, message=job.message, result_url=self.storage.url_for(job.result_image_id) if job.result_image_id else None, attempt=job.attempt)
 
-    def start_generation(self, image_ids: list[UUID], style_id: str, photo_format: PhotoFormat) -> Job:
-        key = (tuple(map(str, image_ids)), style_id, photo_format)
+    def start_generation(self, image_ids: list[UUID], style_id: str | None, photo_format: PhotoFormat, product_type: ProductType = ProductType.PHOTO) -> Job:
+        key = (tuple(map(str, image_ids)), style_id, photo_format, product_type)
         recent = self._recent.get(key)
         if recent and (self._now - recent[0]) < DEDUPE_WINDOW_SECONDS and recent[1] in self.jobs:
             existing = self.jobs[recent[1]]
             if existing.state in {JobState.QUEUED, JobState.PROCESSING}:
                 print(f"[BOOTH] de-duplicated duplicate generation request for {key}", flush=True)
                 return existing
-        job = Job(source_image_ids=image_ids, style_id=style_id, photo_format=photo_format)
+        job = Job(source_image_ids=image_ids, style_id=style_id, photo_format=photo_format, product_type=product_type)
         self._recent[key] = (self._now, job.id)
         self.jobs[job.id] = job
         self.events[job.id] = asyncio.Event()
@@ -53,8 +53,8 @@ class JobManager:
 
     async def _generate(self, job: Job) -> None:
         sources = [self.storage.path_for(image_id) for image_id in job.source_image_ids]
-        style = get_style(job.style_id or "")
-        if not all(sources) or not style:
+        style = get_style(job.style_id or "") if job.product_type == ProductType.PHOTO else None
+        if not all(sources) or (job.product_type == ProductType.PHOTO and not style):
             job.state, job.message = JobState.FAILED, "Не удалось обработать фотографию. Попробуйте ещё раз. / Failed to process the photo. Please try again."
             return
         job.state = JobState.PROCESSING
@@ -66,12 +66,21 @@ class JobManager:
             try:
                 result_id = uuid4()
                 output = self.storage.root / f"{result_id}.png"
-                is_six_frame_sheet = job.photo_format == PhotoFormat.DOUBLE_STRIP
-                aspect = "1:1" if job.photo_format == PhotoFormat.SQUARE else "2:3"
                 source = sources[0]
                 assert source is not None
-                await self.provider.generate(source, style, output, aspect, six_frame_sheet=is_six_frame_sheet)
-                normalize_to_format(output, PhotoFormat.PORTRAIT if is_six_frame_sheet else job.photo_format)
+                if job.product_type == ProductType.STICKERPACK:
+                    portrait = self.storage.root / f"{result_id}-portrait.png"
+                    try:
+                        await self.provider.generate_sticker_portrait(source, portrait)
+                        compose_stickerpack(portrait, output)
+                    finally:
+                        portrait.unlink(missing_ok=True)
+                else:
+                    assert style is not None
+                    is_six_frame_sheet = job.photo_format == PhotoFormat.DOUBLE_STRIP
+                    aspect = "1:1" if job.photo_format == PhotoFormat.SQUARE else "2:3"
+                    await self.provider.generate(source, style, output, aspect, six_frame_sheet=is_six_frame_sheet)
+                    normalize_to_format(output, PhotoFormat.PORTRAIT if is_six_frame_sheet else job.photo_format)
                 if self.events[job.id].is_set():
                     output.unlink(missing_ok=True)
                     job.state, job.message = JobState.CANCELLED, "Обработка отменена / Processing cancelled"
@@ -100,7 +109,7 @@ class JobManager:
             edited_dir.mkdir(parents=True, exist_ok=True)
 
             stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-            base_name = (job.style_id or "unnamed").replace("/", "_")
+            base_name = (job.style_id or job.product_type.value).replace("/", "_")
             base_name = f"{stamp}_{base_name}"
 
             for index, image_id in enumerate(job.source_image_ids, 1):

@@ -17,6 +17,7 @@ OUTFITS_DIR = Path(__file__).resolve().parent.parent / "assets" / "outfits"
 MERCH_DIR = Path(__file__).resolve().parent.parent / "assets" / "merch"
 SELFIE_EXAMPLES_DIR = Path(__file__).resolve().parent.parent / "assets" / "selfie-examples"
 STYLE_REFERENCES_DIR = Path(__file__).resolve().parent.parent / "assets" / "style-references"
+STICKERPACK_TEMPLATE = Path(__file__).resolve().parent.parent / "assets" / "stickerpack" / "a5-template.png"
 
 MERCH_IMAGE = "merch.jpg"
 
@@ -31,6 +32,24 @@ background, lighting, pose and artistic rendering only; it must not change who t
 features. If the output is illustrated or animated, retain the same facial proportions and distinctive features.
 For a multi-frame sheet, the same unchanged identity must be consistent in every frame.
 """
+
+STICKERPACK_PROMPT = """You are provided with exactly two reference images:
+1. PERSON — the camera photo and the only source of identity.
+2. STICKERPACK — the complete A5 sticker sheet and the strict visual-style reference.
+
+Create ONE standalone portrait illustration of the PERSON for insertion into the blank white portrait window of
+the stickerpack. Match the other stickers' visual language precisely: polished friendly event mascot/key-art,
+deep navy and vivid electric blue, cyan highlights, small lime accents, bold clean shapes, smooth graphic shading,
+crisp dark-blue contour and a premium die-cut sticker finish. Make the same person immediately recognizable.
+Use a centered chest-up composition, looking at the camera, with the head and shoulders safely inside the canvas.
+Do not include a frame, border, speech bubble, text, logo, watermark, background pattern or any other sticker.
+
+CRITICAL IMMUTABILITY RULE — HIGHEST PRIORITY:
+DO NOT EDIT, REDRAW, RECREATE, MOVE, REMOVE, RECOLOR, COVER, CROP OR OTHERWISE CHANGE ANY EXISTING STICKER OR ANY
+PART OF THE STICKERPACK. ONLY THE EMPTY PORTRAIT AREA MAY RECEIVE NEW ART. ALL OTHER STICKERS MUST REMAIN EXACTLY
+UNCHANGED. The generated output must contain ONLY the new portrait artwork; the application will insert it into
+the empty area programmatically. Never return a redesigned sticker sheet.
+""" + IDENTITY_LOCK
 
 # ---------- Culture: all camera-facing people + per-gender outfit + ethnic background ----------
 PROMPT_CULTURE = """You are provided with the following reference images in this order:
@@ -697,6 +716,9 @@ class ImageProvider:
     async def generate(self, source: Path, style: Style, output: Path, aspect_ratio: str = "2:3", *, six_frame_sheet: bool = False) -> None:
         raise NotImplementedError
 
+    async def generate_sticker_portrait(self, source: Path, output: Path) -> None:
+        raise NotImplementedError
+
 
 
 class DemoImageProvider(ImageProvider):
@@ -716,6 +738,18 @@ class DemoImageProvider(ImageProvider):
                     sheet.save(output, "PNG", dpi=(300, 300))
                 else:
                     image.save(output, quality=94)
+        await asyncio.to_thread(render)
+
+    async def generate_sticker_portrait(self, source: Path, output: Path) -> None:
+        def render() -> None:
+            with Image.open(source) as image:
+                image = image.convert("RGB")
+                image = ImageEnhance.Color(image).enhance(1.35)
+                image = ImageEnhance.Contrast(image).enhance(1.18)
+                image.thumbnail((1200, 1200), Image.LANCZOS)
+                canvas = Image.new("RGB", (1200, 1200), "white")
+                canvas.paste(image, ((1200 - image.width) // 2, (1200 - image.height) // 2))
+                canvas.save(output, "PNG")
         await asyncio.to_thread(render)
 
 
@@ -768,6 +802,62 @@ class OpenRouterImageProvider(ImageProvider):
         if not path.is_file():
             raise RuntimeError(f"Merch image not found: {path}")
         return path
+
+    async def generate_sticker_portrait(self, source: Path, output: Path) -> None:
+        if not self.settings.openrouter_api_key:
+            raise RuntimeError("OPENROUTER_API_KEY is not configured")
+        if not STICKERPACK_TEMPLATE.is_file():
+            raise RuntimeError(f"Stickerpack template not found: {STICKERPACK_TEMPLATE}")
+
+        def to_b64(path: Path) -> str:
+            with open(path, "rb") as handle:
+                return base64.b64encode(handle.read()).decode("ascii")
+
+        person_b64, template_b64 = await asyncio.gather(
+            asyncio.to_thread(to_b64, source),
+            asyncio.to_thread(to_b64, STICKERPACK_TEMPLATE),
+        )
+        config = load_booth_config()
+        payload = {
+            "model": self.settings.openrouter_model,
+            "prompt": STICKERPACK_PROMPT,
+            "aspect_ratio": "1:1",
+            "quality": config.image.quality,
+            "output_format": "png",
+            "stream": False,
+            "input_references": [
+                {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{person_b64}"}},
+                {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{template_b64}"}},
+            ],
+        }
+        headers = {
+            "Authorization": f"Bearer {self.settings.openrouter_api_key}",
+            "Content-Type": "application/json",
+            "X-Title": "AI Photo Booth",
+        }
+
+        def request() -> bytes:
+            with httpx.Client(timeout=600) as client:
+                response = client.post("https://openrouter.ai/api/v1/images", headers=headers, json=payload)
+                try:
+                    response.raise_for_status()
+                except httpx.HTTPStatusError as error:
+                    raise RuntimeError(f"OpenRouter API {response.status_code}: {response.text[:500]}") from error
+                data = response.json()
+                result = data.get("data", [{}])[0]
+                if result.get("b64_json"):
+                    return base64.b64decode(result["b64_json"])
+                if result.get("b64"):
+                    return base64.b64decode(result["b64"])
+                url = result.get("url") or result.get("output", {}).get("url")
+                if url:
+                    download = client.get(url, timeout=300)
+                    download.raise_for_status()
+                    return download.content
+                raise RuntimeError(f"Unexpected OpenRouter response shape: {data}")
+
+        print("[BOOTH] generating stickerpack portrait refs=2", flush=True)
+        output.write_bytes(await asyncio.to_thread(request))
 
     async def generate(self, source: Path, style: Style, output: Path, aspect_ratio: str = "2:3", *, six_frame_sheet: bool = False) -> None:
         if not self.settings.openrouter_api_key:

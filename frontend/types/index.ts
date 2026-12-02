@@ -1,7 +1,7 @@
 export type JobState = "queued" | "processing" | "completed" | "failed" | "cancelled";
 
 export type PhotoFormat = "square" | "portrait" | "double_strip";
-export type BoothMode = "themes";
+export type BoothMode = "photo" | "stickerpack";
 export type Gender = "male" | "female";
 export type FilterMode = "filter" | "nofilter";
 

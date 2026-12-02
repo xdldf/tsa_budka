@@ -9,6 +9,10 @@ from app.core.booth_config import load_booth_config
 # Footer graphic composited at the bottom of every photo.
 # Rendered full-width as-is so it always spans the whole photo.
 FOOTER_GRAPHIC = Path(__file__).resolve().parent.parent / "assets" / "graphics" / "footer.png"
+STICKERPACK_TEMPLATE = Path(__file__).resolve().parent.parent / "assets" / "stickerpack" / "a5-template.png"
+# Interior of the only intentionally empty sticker on the 3496x4961 master.
+# No pixels outside this rectangle are ever modified.
+STICKERPACK_PORTRAIT_BOX = (1926, 1850, 2885, 2768)
 
 
 def _parse_aspect(value: str) -> float:
@@ -93,6 +97,28 @@ def compose_double_strip(images: list[Path], output: Path) -> None:
         column, row = divmod(index, 3)
         sheet.paste(cell, (column * 600, row * 600))
     sheet.save(output, "PNG", dpi=(300, 300))
+
+
+def compose_stickerpack(portrait: Path, output: Path) -> None:
+    """Insert a generated portrait only inside the template's empty sticker.
+
+    The A5 template is copied first and the paste is constrained to one fixed
+    interior rectangle, making every existing sticker and background pixel
+    immutable by construction.
+    """
+    if not STICKERPACK_TEMPLATE.is_file():
+        raise FileNotFoundError(STICKERPACK_TEMPLATE)
+    with Image.open(STICKERPACK_TEMPLATE) as template, Image.open(portrait) as source:
+        sheet = template.convert("RGB")
+        left, top, right, bottom = STICKERPACK_PORTRAIT_BOX
+        target_size = (right - left, bottom - top)
+        art = source.convert("RGB")
+        scale = max(target_size[0] / art.width, target_size[1] / art.height)
+        art = art.resize((round(art.width * scale), round(art.height * scale)), Image.LANCZOS)
+        crop_left = (art.width - target_size[0]) // 2
+        crop_top = (art.height - target_size[1]) // 2
+        sheet.paste(art.crop((crop_left, crop_top, crop_left + target_size[0], crop_top + target_size[1])), (left, top))
+        sheet.save(output, "PNG", dpi=(600, 600))
 
 
 def apply_footer(image_path: Path) -> None:

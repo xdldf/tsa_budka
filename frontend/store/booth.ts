@@ -1,11 +1,12 @@
 "use client";
 
 import { create } from "zustand";
-import type { PhotoFormat, Style } from "@/types";
+import type { BoothMode, PhotoFormat, Style } from "@/types";
 
 export type BoothStatus = "idle" | "uploading" | "generating" | "completed" | "failed" | "printing" | "printed";
 
 type BoothStore = {
+  mode?: BoothMode;
   photoFormat?: PhotoFormat;
   style?: Style;
   photos: Blob[];
@@ -17,6 +18,7 @@ type BoothStore = {
   status: BoothStatus;
   statusMessage: string;
   startedAt?: number;
+  selectMode: (mode: BoothMode) => void;
   selectFormat: (photoFormat: PhotoFormat) => void;
   selectStyle: (style: Style) => void;
   addPhoto: (photo: Blob) => void;
@@ -36,8 +38,9 @@ export const useBoothStore = create<BoothStore>((set, get) => ({
   jobVersion: 0,
   status: "idle",
   statusMessage: "",
+  selectMode: (mode) => set({ mode, style: undefined, photoFormat: mode === "stickerpack" ? "portrait" : undefined, photos: [], imageIds: [], resultUrl: undefined, shareUrl: undefined, jobId: undefined, status: "idle", statusMessage: "" }),
   selectFormat: (photoFormat) => set({ photoFormat, photos: [], imageIds: [] }),
-  selectStyle: (style) => set({ style, photoFormat: undefined, photos: [], imageIds: [], resultUrl: undefined, jobId: undefined, status: "idle", statusMessage: "" }),
+  selectStyle: (style) => set({ mode: "photo", style, photoFormat: undefined, photos: [], imageIds: [], resultUrl: undefined, jobId: undefined, status: "idle", statusMessage: "" }),
   addPhoto: (photo) => set((state) => ({ photos: [...state.photos, photo], imageIds: [], resultUrl: undefined, jobId: undefined, status: "idle", statusMessage: "" })),
   replaceLastPhoto: (photo) => set((state) => ({ photos: [...state.photos.slice(0, -1), photo] })),
   discardLastPhoto: () => set((state) => ({ photos: state.photos.slice(0, -1), imageIds: [] })),
@@ -54,5 +57,5 @@ export const useBoothStore = create<BoothStore>((set, get) => ({
   },
   setStatus: (status, statusMessage) => set({ status, statusMessage }),
   setShareUrl: (shareUrl) => set({ shareUrl }),
-  reset: () => set({ photoFormat: undefined, style: undefined, photos: [], imageIds: [], resultUrl: undefined, shareUrl: undefined, jobId: undefined, jobVersion: 0, status: "idle", statusMessage: "", startedAt: undefined }),
+  reset: () => set({ mode: undefined, photoFormat: undefined, style: undefined, photos: [], imageIds: [], resultUrl: undefined, shareUrl: undefined, jobId: undefined, jobVersion: 0, status: "idle", statusMessage: "", startedAt: undefined }),
 }));

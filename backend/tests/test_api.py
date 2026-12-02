@@ -8,8 +8,8 @@ from PIL import Image
 import app.main as main
 from app.main import app
 from app.models import Job, JobState, PhotoFormat
-from app.services.graphics import compose_double_strip, normalize_to_format
-from app.services.image_provider import IDENTITY_LOCK
+from app.services.graphics import STICKERPACK_PORTRAIT_BOX, STICKERPACK_TEMPLATE, compose_double_strip, compose_stickerpack, normalize_to_format
+from app.services.image_provider import IDENTITY_LOCK, STICKERPACK_PROMPT
 
 
 def request(method: str, path: str, **kwargs) -> httpx.Response:
@@ -32,6 +32,26 @@ def test_every_generation_uses_strict_identity_lock() -> None:
     assert "Keep every foreground person's face unchanged" in IDENTITY_LOCK
     assert "Do not beautify, idealize, age, de-age" in IDENTITY_LOCK
     assert "same unchanged identity must be consistent in every frame" in IDENTITY_LOCK
+
+
+def test_stickerpack_prompt_forbids_editing_existing_stickers() -> None:
+    assert "DO NOT EDIT, REDRAW, RECREATE, MOVE, REMOVE, RECOLOR, COVER, CROP" in STICKERPACK_PROMPT
+    assert "ALL OTHER STICKERS MUST REMAIN EXACTLY" in STICKERPACK_PROMPT
+
+
+def test_stickerpack_composition_changes_only_empty_portrait_area(tmp_path: Path) -> None:
+    portrait = tmp_path / "portrait.png"
+    output = tmp_path / "stickerpack.png"
+    Image.new("RGB", (900, 1200), (12, 160, 220)).save(portrait)
+    compose_stickerpack(portrait, output)
+    with Image.open(STICKERPACK_TEMPLATE) as before, Image.open(output) as after:
+        assert after.size == (3496, 4961)
+        left, top, right, bottom = STICKERPACK_PORTRAIT_BOX
+        assert before.crop((0, 0, before.width, top)).tobytes() == after.crop((0, 0, after.width, top)).tobytes()
+        assert before.crop((0, bottom, before.width, before.height)).tobytes() == after.crop((0, bottom, after.width, after.height)).tobytes()
+        assert before.crop((0, top, left, bottom)).tobytes() == after.crop((0, top, left, bottom)).tobytes()
+        assert before.crop((right, top, before.width, bottom)).tobytes() == after.crop((right, top, after.width, bottom)).tobytes()
+        assert before.crop(STICKERPACK_PORTRAIT_BOX).tobytes() != after.crop(STICKERPACK_PORTRAIT_BOX).tobytes()
 
 
 def test_rejects_non_image_capture() -> None:

@@ -8,12 +8,13 @@ import { useBoothStore } from "@/store/booth";
 
 export default function CameraPage() {
   const router = useRouter();
-  const { style, photoFormat, photos, addPhoto } = useBoothStore();
+  const { mode, style, photoFormat, photos, addPhoto } = useBoothStore();
   const total = 1;
-  useEffect(() => { if (!style || !photoFormat) router.replace("/styles"); }, [photoFormat, router, style]);
-  if (!style || !photoFormat) return null;
+  const ready = mode === "stickerpack" || (mode === "photo" && !!style && !!photoFormat);
+  useEffect(() => { if (!ready) router.replace("/"); }, [ready, router]);
+  if (!ready) return null;
   return <main className="booth-shell diamond-shell"><HomeButton />
     <div className="capture-progress">Кадр {Math.min(photos.length + 1, total)} из {total}</div>
-    <CameraCapture onCapture={(photo) => { addPhoto(photo); router.push("/preview"); }} onBack={() => router.push(photos.length ? "/preview" : "/format")} />
+    <CameraCapture onCapture={(photo) => { addPhoto(photo); router.push("/preview"); }} onBack={() => router.push(photos.length ? "/preview" : mode === "stickerpack" ? "/" : "/format")} />
   </main>;
 }

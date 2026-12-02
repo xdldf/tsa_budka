@@ -9,7 +9,7 @@ import { useBoothStore } from "@/store/booth";
 
 export default function ResultPage() {
   const router = useRouter();
-  const { style, photoFormat, imageIds, jobId, resultUrl, startJob, setStatus, setShareUrl } = useBoothStore();
+  const { mode, style, photoFormat, imageIds, jobId, resultUrl, startJob, setStatus, setShareUrl } = useBoothStore();
   const [isPrinting, setIsPrinting] = useState(false);
   const [printMessage, setPrintMessage] = useState("");
   const [isSharing, setIsSharing] = useState(false);
@@ -30,10 +30,12 @@ export default function ResultPage() {
   }, []);
 
   useEffect(() => {
-    if (!style || !photoFormat || imageIds.length === 0 || !resultUrl) router.replace("/");
-  }, [imageIds.length, photoFormat, resultUrl, router, style]);
+    const ready = mode === "stickerpack" || (mode === "photo" && !!style && !!photoFormat);
+    if (!ready || imageIds.length === 0 || !resultUrl) router.replace("/");
+  }, [imageIds.length, mode, photoFormat, resultUrl, router, style]);
 
-  if (!style || !photoFormat || imageIds.length === 0 || !resultUrl) return null;
+  const ready = mode === "stickerpack" || (mode === "photo" && !!style && !!photoFormat);
+  if (!ready || imageIds.length === 0 || !resultUrl) return null;
 
   const regenerate = async () => {
     if (regenerateLock.current || printLock.current || shareLock.current) return;
@@ -43,7 +45,7 @@ export default function ResultPage() {
     setShareMessage("");
     try {
       setStatus("generating", "Запускаем ещё один вариант...");
-      const job = await api.generate(imageIds, style.id, photoFormat);
+      const job = mode === "stickerpack" ? await api.generateStickerpack(imageIds) : await api.generate(imageIds, style!.id, photoFormat!);
       startJob(job.job_id);
       router.push("/processing");
     } catch {
@@ -111,5 +113,5 @@ export default function ResultPage() {
     }
   };
 
-  return <main className="booth-shell"><HomeButton /><Result imageUrl={resultUrl} isRegenerating={isRegenerating} isPrinting={isPrinting} printMessage={printMessage} isSharing={isSharing} shareMessage={shareMessage} onPrint={() => void print()} onRegenerate={() => void regenerate()} onShareQr={() => void shareAndShowQr()} /></main>;
+  return <main className="booth-shell"><HomeButton /><Result imageUrl={resultUrl} printLabel={mode === "stickerpack" ? "Распечатать стикерпак" : "Печать"} imageAlt={mode === "stickerpack" ? "Индивидуальный стикерпак A5" : "Сгенерированное фото"} isRegenerating={isRegenerating} isPrinting={isPrinting} printMessage={printMessage} isSharing={isSharing} shareMessage={shareMessage} onPrint={() => void print()} onRegenerate={() => void regenerate()} onShareQr={() => void shareAndShowQr()} /></main>;
 }

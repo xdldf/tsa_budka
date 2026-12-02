@@ -174,3 +174,17 @@ timeout = 120
 # Фронтенд берёт это значение из API при открытии страницы камеры,
 # поэтому после правки перезапустите frontend.
 countdown_seconds = 5
+
+# Отдельный профиль печати индивидуального стикерпака на листе A5.
+# `media` должен совпадать с именем A5 без полей в драйвере принтера.
+[stickerpack_print]
+enabled = true
+# Пустое значение использует системный принтер по умолчанию. Либо укажите
+# точное имя очереди A5 из `lpstat -p`.
+queue = ""
+media = "A5.Borderless"
+width_px = 3496
+height_px = 4961
+dpi = 600
+timeout = 120
+options = "print-color-mode=color print-quality=high"

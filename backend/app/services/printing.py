@@ -6,11 +6,14 @@ from pathlib import Path
 
 from PIL import Image
 
-from app.core.booth_config import PrintConfig
+from app.core.booth_config import PrintConfig, StickerpackPrintConfig
 
 
 class PrintService:
     async def print_image(self, image: Path) -> None:
+        raise NotImplementedError
+
+    async def print_stickerpack(self, image: Path) -> None:
         raise NotImplementedError
 
 
@@ -26,8 +29,9 @@ class LPPrintService(PrintService):
                  parts are cropped).
     """
 
-    def __init__(self, config: PrintConfig):
+    def __init__(self, config: PrintConfig, stickerpack_config: StickerpackPrintConfig | None = None):
         self.config = config
+        self.stickerpack_config = stickerpack_config or StickerpackPrintConfig(queue=config.queue)
 
     def _compensate_overscan(self, page: Image.Image) -> Image.Image:
         """Pre-compensate the Gutenprint/DNP borderless overscan.
@@ -132,7 +136,10 @@ class LPPrintService(PrintService):
                 cfg = self.config.model_copy(update={"media": "w288h288", "width_px": 1200, "height_px": 1200, "dpi": 300})
         fitted = LPPrintService(cfg)._fit_to_page(image)
 
-        command = ["lp", "-d", cfg.queue, "-o", f"media={cfg.media}"]
+        command = ["lp"]
+        if cfg.queue:
+            command.extend(("-d", cfg.queue))
+        command.extend(("-o", f"media={cfg.media}"))
 
         # The raster produced above is already the EXACT paper size
         # (width_px x height_px pixels at `dpi`), so submit it at natural size:
@@ -161,15 +168,44 @@ class LPPrintService(PrintService):
 
         await asyncio.to_thread(run)
 
+    async def print_stickerpack(self, image: Path) -> None:
+        """Submit the 600 dpi A5 master without rescaling or recomposition."""
+        cfg = self.stickerpack_config
+        if not cfg.enabled:
+            return
+        if not image.exists():
+            raise FileNotFoundError(image)
+        with Image.open(image) as source:
+            if source.size != (cfg.width_px, cfg.height_px):
+                raise RuntimeError(f"Stickerpack must be {cfg.width_px}x{cfg.height_px}px, got {source.size}")
+        command = ["lp"]
+        if cfg.queue:
+            command.extend(("-d", cfg.queue))
+        command.extend(("-o", f"media={cfg.media}"))
+        for option in shlex.split(cfg.options):
+            command.extend(("-o", option))
+        command.append(str(image))
+
+        def run() -> None:
+            result = subprocess.run(command, capture_output=True, text=True, timeout=cfg.timeout)
+            if result.returncode != 0:
+                raise RuntimeError(f"lp failed ({result.returncode}): {result.stderr.strip() or result.stdout.strip()}")
+            print(f"[BOOTH] printed A5 stickerpack {image.name} via {cfg.queue or 'default queue'}", flush=True)
+
+        await asyncio.to_thread(run)
+
 
 class DemoPrintService(PrintService):
     async def print_image(self, image: Path) -> None:
         if not image.exists():
             raise FileNotFoundError(image)
 
+    async def print_stickerpack(self, image: Path) -> None:
+        await self.print_image(image)
+
 
 def build_print_service(config: PrintConfig | None = None) -> PrintService:
     from app.core.booth_config import booth_config
 
     config = config or booth_config.print
-    return LPPrintService(config)
+    return LPPrintService(config, booth_config.stickerpack_print)

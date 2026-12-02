@@ -45,7 +45,9 @@ export const api = {
     return request<{ image_id: string; image_url: string }>("/capture", { method: "POST", body });
   },
   generate: (imageIds: string[], styleId: string, photoFormat: PhotoFormat, signal?: AbortSignal) =>
-    requestJob("/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image_ids: imageIds, style_id: styleId, photo_format: photoFormat }), signal }),
+    requestJob("/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image_ids: imageIds, style_id: styleId, photo_format: photoFormat, product_type: "photo" }), signal }),
+  generateStickerpack: (imageIds: string[], signal?: AbortSignal) =>
+    requestJob("/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image_ids: imageIds, photo_format: "portrait", product_type: "stickerpack" }), signal }),
   status: (jobId: string) => requestJob(`/status/${jobId}`),
   cancel: (jobId: string) => requestJob(`/cancel/${jobId}`, { method: "POST" }),
   print: (jobId: string) => requestJob("/print", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ job_id: jobId }) }),

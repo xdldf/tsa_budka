@@ -32,6 +32,17 @@ class PrintConfig(BaseModel):
     borderless_overscan: float = 0.0034
 
 
+class StickerpackPrintConfig(BaseModel):
+    enabled: bool = True
+    queue: str = ""
+    media: str = "A5.Borderless"
+    width_px: int = 3496
+    height_px: int = 4961
+    dpi: int = 600
+    timeout: int = 120
+    options: str = "print-color-mode=color print-quality=high"
+
+
 class TimerConfig(BaseModel):
     countdown_seconds: int = 5
 
@@ -39,6 +50,7 @@ class TimerConfig(BaseModel):
 class BoothConfig(BaseModel):
     image: ImageConfig = Field(default_factory=ImageConfig)
     print: PrintConfig = Field(default_factory=PrintConfig)
+    stickerpack_print: StickerpackPrintConfig = Field(default_factory=StickerpackPrintConfig)
     timer: TimerConfig = Field(default_factory=TimerConfig)
 
 
