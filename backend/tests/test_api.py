@@ -3,7 +3,6 @@ from pathlib import Path
 from uuid import uuid4
 
 import httpx
-import pytest
 from PIL import Image
 
 import app.main as main
@@ -44,12 +43,14 @@ def test_stickerpack_prompt_forbids_editing_existing_stickers() -> None:
     assert "Do not force the person to look at the camera" in STICKERPACK_PROMPT
     assert "never change the person or their pose to fill the frame" in STICKERPACK_PROMPT
     assert "SOURCE POSE AND COMPOSITION LOCK is absolute" in STICKERPACK_PROMPT
+    assert "The application adds the one and only frame later" in STICKERPACK_PROMPT
+    assert "die-cut outline, white contour or stroke" in STICKERPACK_PROMPT
 
 
 def test_stickerpack_uses_lightweight_style_reference() -> None:
-    with Image.open(STICKERPACK_TEMPLATE) as master, Image.open(STICKERPACK_STYLE_REFERENCE) as reference:
+    with Image.open(STICKERPACK_STYLE_REFERENCE) as reference:
         assert max(reference.size) <= 1024
-        assert reference.width / reference.height == pytest.approx(master.width / master.height, rel=0.01)
+        assert reference.width == reference.height
     assert STICKERPACK_STYLE_REFERENCE.stat().st_size < STICKERPACK_TEMPLATE.stat().st_size / 10
 
 

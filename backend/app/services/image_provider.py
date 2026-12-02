@@ -41,7 +41,7 @@ STICKERPACK_PROMPT = """You are provided with exactly two reference images:
 Create ONE standalone portrait illustration of the PERSON for insertion into the blank white portrait window of
 the stickerpack. Match the other stickers' visual language precisely: polished friendly event mascot/key-art,
 deep navy and vivid electric blue, cyan highlights, small lime accents, bold clean shapes, smooth graphic shading,
-crisp dark-blue contour and a premium die-cut sticker finish. Make the same person immediately recognizable.
+crisp dark-blue linework and a premium full-bleed illustrated finish. Make the same person immediately recognizable.
 
 STRONG ILLUSTRATION STYLE — MANDATORY:
 The result must look unmistakably hand-drawn and graphic, NOT like a photograph with a color filter. Translate the
@@ -61,12 +61,16 @@ inside the artwork. If the source framing does not fill the square canvas, exten
 never change the person or their pose to fill the frame. Only the rendering style, colors, lighting and background
 may change.
 
-FULL-BLEED FRAME — MANDATORY:
+FRAME-FREE FULL-BLEED ARTWORK — HIGHEST PRIORITY:
+Output only the raw portrait artwork that will be placed behind the application's existing blue frame.
+The application adds the one and only frame later. Do not draw any frame, inner frame, border, speech-bubble shape,
+rounded rectangle, card, panel, vignette edge, die-cut outline, white contour or stroke around the person or canvas.
 Fill the ENTIRE square canvas from edge to edge with finished artwork. Continue the matching deep navy/electric-blue
 illustrated event environment behind the person all the way to every edge. There must be NO white, transparent,
 blank, neutral or unfinished area anywhere in the output. Do not make a small die-cut portrait floating on white.
-The final artwork must completely fill the destination window when center-cropped. Do not include an additional
-frame, border, speech bubble, text, logo, watermark, background pattern or any other sticker.
+The final artwork must completely fill the destination window when center-cropped, with artwork and background
+continuing uninterrupted to all four edges. Do not include text, logo, watermark, background pattern or any other
+sticker.
 
 CRITICAL IMMUTABILITY RULE — HIGHEST PRIORITY:
 DO NOT EDIT, REDRAW, RECREATE, MOVE, REMOVE, RECOLOR, COVER, CROP OR OTHERWISE CHANGE ANY EXISTING STICKER OR ANY
