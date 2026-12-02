@@ -179,6 +179,10 @@ countdown_seconds = 5
 # `media` должен совпадать с именем A5 без полей в драйвере принтера.
 [stickerpack_print]
 enabled = true
+# При подключённом USB автоматически выбирается USB-очередь HP OfficeJet 200.
+# Если USB-принтер не обнаружен, используется Wi-Fi-очередь `queue` ниже.
+auto_select_queue = true
+queue_match = "HP OfficeJet 200"
 queue = "HP_OfficeJet_200_Mobile_Series_C94999"
 media = "A5.Borderless"
 width_px = 3496

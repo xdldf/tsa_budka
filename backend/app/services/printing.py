@@ -1,8 +1,11 @@
 import asyncio
+import os
+import re
 import shlex
 import subprocess
 import tempfile
 from pathlib import Path
+from urllib.parse import unquote
 
 from PIL import Image
 
@@ -32,6 +35,82 @@ class LPPrintService(PrintService):
     def __init__(self, config: PrintConfig, stickerpack_config: StickerpackPrintConfig | None = None):
         self.config = config
         self.stickerpack_config = stickerpack_config or StickerpackPrintConfig(queue=config.queue)
+
+    @staticmethod
+    def _cups_output(command: list[str]) -> str | None:
+        """Return CUPS discovery output, or ``None`` when CUPS is unavailable."""
+        try:
+            result = subprocess.run(
+                command,
+                capture_output=True,
+                text=True,
+                timeout=5,
+                env={**os.environ, "LC_ALL": "C"},
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        return result.stdout if result.returncode == 0 else None
+
+    @staticmethod
+    def _printer_words(value: str) -> list[str]:
+        return re.findall(r"[a-z0-9]+", unquote(value).lower())
+
+    @classmethod
+    def _matches_printer(cls, queue: str, uri: str, match: str) -> bool:
+        required = cls._printer_words(match)
+        available = set(cls._printer_words(f"{queue} {uri}"))
+        return bool(required) and all(word in available for word in required)
+
+    @staticmethod
+    def _usb_device_key(uri: str) -> str:
+        return unquote(uri).lower().split("?", 1)[0].rstrip("/")
+
+    @staticmethod
+    def _is_usb_uri(uri: str) -> bool:
+        value = uri.lower()
+        return value.startswith(("usb://", "hp:/usb/", "ippusb://"))
+
+    def _select_stickerpack_queue(self, cfg: StickerpackPrintConfig) -> str:
+        """Prefer a currently connected matching USB queue, then Wi-Fi.
+
+        CUPS keeps USB queues after the cable is unplugged, so ``lpstat -v``
+        alone is insufficient. ``lpinfo -v`` is used to confirm that the USB
+        device is physically discoverable now. Any discovery failure safely
+        falls back to the configured Wi-Fi queue.
+        """
+        if not cfg.auto_select_queue or not cfg.queue_match:
+            return cfg.queue
+
+        queue_output = self._cups_output(["lpstat", "-v"])
+        device_output = self._cups_output(["lpinfo", "-v"])
+        if queue_output is None or device_output is None:
+            return cfg.queue
+
+        queues: list[tuple[str, str]] = []
+        for line in queue_output.splitlines():
+            if not line.startswith("device for "):
+                continue
+            queue, separator, uri = line.removeprefix("device for ").partition(": ")
+            if separator and self._matches_printer(queue, uri, cfg.queue_match):
+                queues.append((queue, uri.strip()))
+
+        connected_usb = {
+            self._usb_device_key(parts[1])
+            for line in device_output.splitlines()
+            if len(parts := line.split(None, 1)) == 2 and self._is_usb_uri(parts[1])
+        }
+        usb_queues = sorted(
+            queue
+            for queue, uri in queues
+            if self._is_usb_uri(uri) and self._usb_device_key(uri) in connected_usb
+        )
+        if usb_queues:
+            return usb_queues[0]
+
+        if any(queue == cfg.queue for queue, _ in queues):
+            return cfg.queue
+        wifi_queues = sorted(queue for queue, uri in queues if not self._is_usb_uri(uri))
+        return wifi_queues[0] if wifi_queues else cfg.queue
 
     def _compensate_overscan(self, page: Image.Image) -> Image.Image:
         """Pre-compensate the Gutenprint/DNP borderless overscan.
@@ -178,9 +257,10 @@ class LPPrintService(PrintService):
         with Image.open(image) as source:
             if source.size != (cfg.width_px, cfg.height_px):
                 raise RuntimeError(f"Stickerpack must be {cfg.width_px}x{cfg.height_px}px, got {source.size}")
+        queue = await asyncio.to_thread(self._select_stickerpack_queue, cfg)
         command = ["lp"]
-        if cfg.queue:
-            command.extend(("-d", cfg.queue))
+        if queue:
+            command.extend(("-d", queue))
         command.extend(("-o", f"media={cfg.media}"))
         for option in shlex.split(cfg.options):
             command.extend(("-o", option))
@@ -190,7 +270,7 @@ class LPPrintService(PrintService):
             result = subprocess.run(command, capture_output=True, text=True, timeout=cfg.timeout)
             if result.returncode != 0:
                 raise RuntimeError(f"lp failed ({result.returncode}): {result.stderr.strip() or result.stdout.strip()}")
-            print(f"[BOOTH] printed A5 stickerpack {image.name} via {cfg.queue or 'default queue'}", flush=True)
+            print(f"[BOOTH] printed A5 stickerpack {image.name} via {queue or 'default queue'}", flush=True)
 
         await asyncio.to_thread(run)
 

@@ -35,6 +35,8 @@ class PrintConfig(BaseModel):
 class StickerpackPrintConfig(BaseModel):
     enabled: bool = True
     queue: str = ""
+    auto_select_queue: bool = True
+    queue_match: str = "HP OfficeJet 200"
     media: str = "A5.Borderless"
     width_px: int = 3496
     height_px: int = 4961
