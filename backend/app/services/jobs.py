@@ -69,7 +69,7 @@ class JobManager:
                 source = sources[0]
                 assert source is not None
                 if job.product_type == ProductType.STICKERPACK:
-                    portrait = self.storage.root / f"{result_id}-portrait.png"
+                    portrait = self.storage.root / f"{result_id}-portrait.jpg"
                     try:
                         await self.provider.generate_sticker_portrait(source, portrait)
                         compose_stickerpack(portrait, output)

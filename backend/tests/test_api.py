@@ -3,13 +3,14 @@ from pathlib import Path
 from uuid import uuid4
 
 import httpx
+import pytest
 from PIL import Image
 
 import app.main as main
 from app.main import app
 from app.models import Job, JobState, PhotoFormat
 from app.services.graphics import STICKERPACK_PORTRAIT_BOX, STICKERPACK_TEMPLATE, compose_double_strip, compose_stickerpack, normalize_to_format
-from app.services.image_provider import IDENTITY_LOCK, STICKERPACK_PROMPT
+from app.services.image_provider import IDENTITY_LOCK, STICKERPACK_PROMPT, STICKERPACK_STYLE_REFERENCE
 
 
 def request(method: str, path: str, **kwargs) -> httpx.Response:
@@ -43,6 +44,13 @@ def test_stickerpack_prompt_forbids_editing_existing_stickers() -> None:
     assert "Do not force the person to look at the camera" in STICKERPACK_PROMPT
     assert "never change the person or their pose to fill the frame" in STICKERPACK_PROMPT
     assert "SOURCE POSE AND COMPOSITION LOCK is absolute" in STICKERPACK_PROMPT
+
+
+def test_stickerpack_uses_lightweight_style_reference() -> None:
+    with Image.open(STICKERPACK_TEMPLATE) as master, Image.open(STICKERPACK_STYLE_REFERENCE) as reference:
+        assert max(reference.size) <= 1024
+        assert reference.width / reference.height == pytest.approx(master.width / master.height, rel=0.01)
+    assert STICKERPACK_STYLE_REFERENCE.stat().st_size < STICKERPACK_TEMPLATE.stat().st_size / 10
 
 
 def test_stickerpack_composition_changes_only_empty_portrait_area(tmp_path: Path) -> None:

@@ -18,6 +18,7 @@ MERCH_DIR = Path(__file__).resolve().parent.parent / "assets" / "merch"
 SELFIE_EXAMPLES_DIR = Path(__file__).resolve().parent.parent / "assets" / "selfie-examples"
 STYLE_REFERENCES_DIR = Path(__file__).resolve().parent.parent / "assets" / "style-references"
 STICKERPACK_TEMPLATE = Path(__file__).resolve().parent.parent / "assets" / "stickerpack" / "a5-template.png"
+STICKERPACK_STYLE_REFERENCE = Path(__file__).resolve().parent.parent / "assets" / "stickerpack" / "style-reference.webp"
 
 MERCH_IMAGE = "merch.jpg"
 
@@ -834,16 +835,16 @@ class OpenRouterImageProvider(ImageProvider):
     async def generate_sticker_portrait(self, source: Path, output: Path) -> None:
         if not self.settings.openrouter_api_key:
             raise RuntimeError("OPENROUTER_API_KEY is not configured")
-        if not STICKERPACK_TEMPLATE.is_file():
-            raise RuntimeError(f"Stickerpack template not found: {STICKERPACK_TEMPLATE}")
+        if not STICKERPACK_STYLE_REFERENCE.is_file():
+            raise RuntimeError(f"Stickerpack style reference not found: {STICKERPACK_STYLE_REFERENCE}")
 
         def to_b64(path: Path) -> str:
             with open(path, "rb") as handle:
                 return base64.b64encode(handle.read()).decode("ascii")
 
-        person_b64, template_b64 = await asyncio.gather(
+        person_b64, style_b64 = await asyncio.gather(
             asyncio.to_thread(to_b64, source),
-            asyncio.to_thread(to_b64, STICKERPACK_TEMPLATE),
+            asyncio.to_thread(to_b64, STICKERPACK_STYLE_REFERENCE),
         )
         config = load_booth_config()
         payload = {
@@ -851,11 +852,11 @@ class OpenRouterImageProvider(ImageProvider):
             "prompt": STICKERPACK_PROMPT,
             "aspect_ratio": "1:1",
             "quality": config.image.quality,
-            "output_format": "png",
+            "output_format": "jpeg",
             "stream": False,
             "input_references": [
                 {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{person_b64}"}},
-                {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{template_b64}"}},
+                {"type": "image_url", "image_url": {"url": f"data:image/webp;base64,{style_b64}"}},
             ],
         }
         headers = {
@@ -884,7 +885,11 @@ class OpenRouterImageProvider(ImageProvider):
                     return download.content
                 raise RuntimeError(f"Unexpected OpenRouter response shape: {data}")
 
-        print("[BOOTH] generating stickerpack portrait refs=2", flush=True)
+        print(
+            f"[BOOTH] generating stickerpack portrait refs=2 "
+            f"style_ref={STICKERPACK_STYLE_REFERENCE.stat().st_size}B output=jpeg",
+            flush=True,
+        )
         output.write_bytes(await asyncio.to_thread(request))
 
     async def generate(self, source: Path, style: Style, output: Path, aspect_ratio: str = "2:3", *, six_frame_sheet: bool = False) -> None:
