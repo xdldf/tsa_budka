@@ -51,8 +51,14 @@ with clean illustrated color planes rather than photographic texture. Use the sa
 high contrast and playful dimensionality as the cat mascot, aurora, landscape and drone stickers in the reference.
 Keep the treatment sophisticated and event-ready rather than childish. Do NOT output photorealistic skin, camera
 optics, bokeh, soft beauty retouching, an airbrushed portrait, or a merely color-graded source photo.
-Use a tight centered chest-up composition, looking at the camera. The person must be large and dominant: head,
-shoulders and upper torso should occupy approximately 85-95% of the canvas while remaining safely inside it.
+SOURCE POSE AND COMPOSITION LOCK — HIGHEST PRIORITY:
+Preserve the PERSON reference's pose and composition exactly. Keep the same body position, body proportions, head
+angle, gaze direction, facial expression, hand and arm positions, gesture, shoulder angle, clothing silhouette,
+subject scale and camera framing. Do not straighten, rotate, recenter, mirror, crop, zoom, invent a new gesture or
+move any visible limb. Do not force the person to look at the camera. Keep every visible hand, arm and body part
+inside the artwork. If the source framing does not fill the square canvas, extend only the illustrated background;
+never change the person or their pose to fill the frame. Only the rendering style, colors, lighting and background
+may change.
 
 FULL-BLEED FRAME — MANDATORY:
 Fill the ENTIRE square canvas from edge to edge with finished artwork. Continue the matching deep navy/electric-blue
@@ -66,7 +72,12 @@ DO NOT EDIT, REDRAW, RECREATE, MOVE, REMOVE, RECOLOR, COVER, CROP OR OTHERWISE C
 PART OF THE STICKERPACK. ONLY THE EMPTY PORTRAIT AREA MAY RECEIVE NEW ART. ALL OTHER STICKERS MUST REMAIN EXACTLY
 UNCHANGED. The generated output must contain ONLY the new portrait artwork; the application will insert it into
 the empty area programmatically. Never return a redesigned sticker sheet.
-""" + IDENTITY_LOCK
+""" + IDENTITY_LOCK + """
+
+STICKERPACK-SPECIFIC OVERRIDE — FINAL HIGHEST PRIORITY:
+For this stickerpack portrait, the SOURCE POSE AND COMPOSITION LOCK is absolute and overrides any general wording
+that might otherwise permit changes to pose, framing, gaze, expression, clothing silhouette or body position.
+"""
 
 # ---------- Culture: all camera-facing people + per-gender outfit + ethnic background ----------
 PROMPT_CULTURE = """You are provided with the following reference images in this order:

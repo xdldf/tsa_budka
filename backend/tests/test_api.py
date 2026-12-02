@@ -39,6 +39,10 @@ def test_stickerpack_prompt_forbids_editing_existing_stickers() -> None:
     assert "ALL OTHER STICKERS MUST REMAIN EXACTLY" in STICKERPACK_PROMPT
     assert "NOT like a photograph with a color filter" in STICKERPACK_PROMPT
     assert "3-5 step cel shading" in STICKERPACK_PROMPT
+    assert "Preserve the PERSON reference's pose and composition exactly" in STICKERPACK_PROMPT
+    assert "Do not force the person to look at the camera" in STICKERPACK_PROMPT
+    assert "never change the person or their pose to fill the frame" in STICKERPACK_PROMPT
+    assert "SOURCE POSE AND COMPOSITION LOCK is absolute" in STICKERPACK_PROMPT
 
 
 def test_stickerpack_composition_changes_only_empty_portrait_area(tmp_path: Path) -> None:
