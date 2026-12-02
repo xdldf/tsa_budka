@@ -973,9 +973,13 @@ location. Do not create a selfie pose, selfie arm or smartphone perspective. Do 
                 if style.id == "fashion":
                     prompt = """Create a realistic high-fashion editorial portrait from the PERSON reference.
 Use Reference Image 2 only for its avant-garde mirrored geometry, sculptural silver couture, dramatic studio light
-and composition. Add authentic Yakut/Sakha geometric ornament and silver jewelry details to the garment. Keep real
-skin, natural anatomy, photographic materials and the person's exact identity. Do not make it anime, animated,
-cartoon, 3D, painted or illustrated. Do not copy the reference model's face, text, logos or watermark.
+and composition. Create an inclusive look suitable for any person: adapt the couture silhouette, garment cut,
+styling and accessories naturally to the person's own presentation without feminizing, masculinizing or changing
+their identity. Prefer strong unisex tailoring and sculptural outerwear when gendered styling is not clearly
+appropriate. Add authentic Yakut/Sakha geometric ornament and restrained silver details to the garment. Preserve
+the person's exact face, hairstyle, body and identity. Keep real skin, natural anatomy and photographic materials.
+Do not make it anime, animated, cartoon, 3D, painted or illustrated. Do not copy the reference model's face, gender
+presentation, exact garment, text, logos or watermark.
 """
                 elif style.id == "postcard-soviet":
                     prompt = """Create a finished soft hand-painted Soviet New Year postcard from the PERSON reference.
