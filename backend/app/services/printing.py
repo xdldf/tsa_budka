@@ -13,10 +13,10 @@ from app.core.booth_config import PrintConfig, StickerpackPrintConfig
 
 
 class PrintService:
-    async def print_image(self, image: Path) -> None:
+    async def print_image(self, image: Path, *, copies: int = 1) -> None:
         raise NotImplementedError
 
-    async def print_stickerpack(self, image: Path) -> None:
+    async def print_stickerpack(self, image: Path, *, copies: int = 1) -> None:
         raise NotImplementedError
 
 
@@ -124,8 +124,10 @@ class LPPrintService(PrintService):
         """
         overscan = self.config.borderless_overscan
         if overscan < 0:
+            if page.width == page.height:
+                return page
             # A negative value is an explicit white print-safe frame.  For
-            # example -0.06 leaves roughly 3 mm on each side of a 10 cm print.
+            # square format uses the supplied design up to the paper edge.
             margin = 1.0 + overscan
             if margin <= 0:
                 return page
@@ -203,7 +205,7 @@ class LPPrintService(PrintService):
         page.save(tmp, "PNG", dpi=(page_dpi, page_dpi))
         return tmp
 
-    async def print_image(self, image: Path) -> None:
+    async def print_image(self, image: Path, *, copies: int = 1) -> None:
         cfg = self.config
         if not cfg.enabled:
             return
@@ -215,7 +217,7 @@ class LPPrintService(PrintService):
                 cfg = self.config.model_copy(update={"media": "w288h288", "width_px": 1200, "height_px": 1200, "dpi": 300})
         fitted = LPPrintService(cfg)._fit_to_page(image)
 
-        command = ["lp"]
+        command = ["lp", "-n", str(copies)]
         if cfg.queue:
             command.extend(("-d", cfg.queue))
         command.extend(("-o", f"media={cfg.media}"))
@@ -247,7 +249,7 @@ class LPPrintService(PrintService):
 
         await asyncio.to_thread(run)
 
-    async def print_stickerpack(self, image: Path) -> None:
+    async def print_stickerpack(self, image: Path, *, copies: int = 1) -> None:
         """Submit the 600 dpi A5 master without rescaling or recomposition."""
         cfg = self.stickerpack_config
         if not cfg.enabled:
@@ -258,7 +260,7 @@ class LPPrintService(PrintService):
             if source.size != (cfg.width_px, cfg.height_px):
                 raise RuntimeError(f"Stickerpack must be {cfg.width_px}x{cfg.height_px}px, got {source.size}")
         queue = await asyncio.to_thread(self._select_stickerpack_queue, cfg)
-        command = ["lp"]
+        command = ["lp", "-n", str(copies)]
         if queue:
             command.extend(("-d", queue))
         command.extend(("-o", f"media={cfg.media}"))
@@ -276,12 +278,12 @@ class LPPrintService(PrintService):
 
 
 class DemoPrintService(PrintService):
-    async def print_image(self, image: Path) -> None:
+    async def print_image(self, image: Path, *, copies: int = 1) -> None:
         if not image.exists():
             raise FileNotFoundError(image)
 
-    async def print_stickerpack(self, image: Path) -> None:
-        await self.print_image(image)
+    async def print_stickerpack(self, image: Path, *, copies: int = 1) -> None:
+        await self.print_image(image, copies=copies)
 
 
 def build_print_service(config: PrintConfig | None = None) -> PrintService:

@@ -131,6 +131,18 @@ npm run dev          # dev-сервер, http://localhost:3000
 npm run desktop      # (опц.) полноэкранный киоск Electron
 ```
 
+### Вариант C — production на рабочем столе
+
+```bash
+cd frontend
+npm run prod         # сборка + backend + Electron-киоск
+npm run prod:web     # сборка + backend + Next.js production-сервер
+```
+
+Готовые скрипты автозапуска и ярлыков: `autostart/booth-autostart.sh`,
+`autostart/ve-budka.desktop`, `~/Desktop/start-tsa-budka.sh` и
+`~/Desktop/reload-photobooth.sh`. Лог пишется в `/tmp/tsa-budka.log`.
+
 ## 7. Проверка
 
 ```bash

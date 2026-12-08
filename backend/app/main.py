@@ -127,9 +127,9 @@ async def print_photo(payload: PrintRequest) -> JobResponse:
         raise HTTPException(503, "Печать отключена в настройках фотобудки. / Printing is disabled in booth settings.")
     try:
         if job.product_type == ProductType.STICKERPACK:
-            await printer.print_stickerpack(path)
+            await printer.print_stickerpack(path, copies=payload.copies)
         else:
-            await printer.print_image(path)
+            await printer.print_image(path, copies=payload.copies)
     except FileNotFoundError:
         raise HTTPException(503, "Принтер недоступен. Проверьте подключение и CUPS. / Printer unavailable. Check connection and CUPS.") from None
     except subprocess.TimeoutExpired:

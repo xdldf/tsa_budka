@@ -50,7 +50,7 @@ export const api = {
     requestJob("/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image_ids: imageIds, photo_format: "portrait", product_type: "stickerpack" }), signal }),
   status: (jobId: string) => requestJob(`/status/${jobId}`),
   cancel: (jobId: string) => requestJob(`/cancel/${jobId}`, { method: "POST" }),
-  print: (jobId: string) => requestJob("/print", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ job_id: jobId }) }),
+  print: (jobId: string, copies = 1) => requestJob("/print", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ job_id: jobId, copies }) }),
   share: (jobId: string) => request<{ url: string }>(`/share/${jobId}`, { method: "POST" }),
   imageUrl: (path: string) => `${API_URL}${path}`,
 };

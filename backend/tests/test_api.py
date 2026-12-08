@@ -135,9 +135,10 @@ def test_square_normalization_crops_without_white_matte(tmp_path: Path) -> None:
 
 
 def test_print_targets_result_image(monkeypatch, tmp_path: Path) -> None:
-    printed: list[str] = []
+    printed: list[tuple[str, int]] = []
     class FakePrinter:
-        async def print_image(self, path): printed.append(str(path))
+        async def print_image(self, path, *, copies):
+            printed.append((str(path), copies))
     result_id = uuid4()
     result_path = main.storage.root / f"{result_id}.png"
     result_path.write_bytes(b"RESULT")
@@ -147,7 +148,10 @@ def test_print_targets_result_image(monkeypatch, tmp_path: Path) -> None:
     try:
         response = request("POST", "/print", json={"job_id": str(job.id)})
         assert response.status_code == 200
-        assert printed == [str(result_path)]
+        assert printed == [(str(result_path), 1)]
+        response = request("POST", "/print", json={"job_id": str(job.id), "copies": 3})
+        assert response.status_code == 200
+        assert printed[-1] == (str(result_path), 3)
     finally:
         result_path.unlink(missing_ok=True)
         main.jobs.jobs.pop(job.id)

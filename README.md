@@ -48,17 +48,19 @@ OPENROUTER_API_KEY=your_key
 OPENROUTER_MODEL=openai/gpt-image-2
 ```
 
-## Desktop kiosk
+## Desktop kiosk (production)
 
 ```bash
 cd frontend
 npm install
-npm run desktop
+npm run prod        # build + backend + Electron kiosk
+npm run prod:web    # build + backend + Next.js production server
 ```
 
-The Electron shell uses a 720 × 1280 portrait kiosk layout and grants camera
-access. See [SETUP.md](SETUP.md) for autostart, Docker kiosk, camera and printer
-setup.
+`npm run prod` is used by the desktop and autostart scripts. Logs are written to
+`/tmp/tsa-budka.log`. The Electron shell uses a 720 × 1280 portrait kiosk layout
+and grants camera access. See [SETUP.md](SETUP.md) for autostart, Docker kiosk,
+camera and printer setup.
 
 ## Verify
 

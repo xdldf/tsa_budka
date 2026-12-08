@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 from app.core.booth_config import load_booth_config
 
@@ -145,3 +145,22 @@ def apply_footer(image_path: Path) -> None:
         composite.paste(base, (0, 0))
         composite.alpha_composite(footer, (0, page_h - footer.height))
         composite.convert("RGB").save(image_path, "PNG", dpi=(cfg.print.dpi, cfg.print.dpi))
+
+
+def apply_frame(image_path: Path, photo_format: str) -> None:
+    """Place the generated image inside the selected event frame."""
+    frames = Path(__file__).resolve().parent.parent / "assets" / "frames"
+    frame_path = frames / f"{photo_format}.png"
+    with Image.open(image_path) as source, Image.open(frame_path) as frame:
+        photo = source.convert("RGB")
+        overlay = frame.convert("RGBA")
+        canvas = Image.new("RGB", overlay.size)
+        if photo_format == "double_strip":
+            for column, box in enumerate(((26, 76, 578, 1572), (623, 76, 1175, 1572))):
+                strip = photo.crop((column * photo.width // 2, 0, (column + 1) * photo.width // 2, photo.height))
+                canvas.paste(ImageOps.fit(strip, (box[2] - box[0], box[3] - box[1]), Image.Resampling.LANCZOS), box[:2])
+        else:
+            box = (82, 100, 1118, 1526) if photo_format == "portrait" else (138, 73, 1062, 997)
+            canvas.paste(ImageOps.fit(photo, (box[2] - box[0], box[3] - box[1]), Image.Resampling.LANCZOS), box[:2])
+        canvas.paste(overlay, (0, 0), overlay)
+        canvas.save(image_path, "PNG", dpi=(300, 300))

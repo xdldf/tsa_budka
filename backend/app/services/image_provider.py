@@ -30,8 +30,20 @@ recognizable. Preserve the exact facial geometry, head shape, eyes, eyelids, eye
 ears, skin tone, age, ethnicity, distinctive features and natural asymmetry. Do not beautify, idealize, age, de-age,
 swap, reconstruct or invent any face. Do not combine facial traits between people. Styling may change clothing,
 background, lighting, pose and artistic rendering only; it must not change who the person is or alter their facial
-features. If the output is illustrated or animated, retain the same facial proportions and distinctive features.
+features. Render the face as part of the same scene from the start, with consistent light direction,
+color temperature, perspective, shadows, skin texture and detail across face, neck and body.
+Avoid pasted-on faces, seams, oversized heads, shortened limbs and stocky proportions.
+Preserve each participant's actual build, relative height and natural head-to-body proportions.
+Take only garments and accessories from clothing references. Fit them to each participant's own body.
+Never borrow the reference model's face, physique, height or silhouette. If the output is illustrated or animated, retain the same facial proportions and distinctive features.
 For a multi-frame sheet, the same unchanged identity must be consistent in every frame.
+Use only people from the PERSON reference who are deliberately posing for this photo.
+If one person is posing, show exactly one person in the entire image. If several are posing together, include
+exactly those participants in every frame. Never invent or add anyone, even in the background,
+and exclude passersby and unrelated people. For a couple or a group, compose a shared portrait with
+enough space for every participant. Keep all faces clearly visible and safely inside the crop. Apply
+the style to everyone, and adapt any single-model reference composition to the actual group size. Fill the image edge to edge with the scene, without a decorative
+frame, border, inset or matte.
 """
 
 STICKERPACK_PROMPT = """You are provided with exactly two reference images:
@@ -90,18 +102,8 @@ PROMPT_CULTURE = """You are provided with the following reference images in this
 2. OUTFIT REFERENCE(S) - one or two images showing the traditional costume (a female version and/or a male version).
 3. OPTIONAL BACKGROUND - if a fourth image is provided, it shows the ethnic setting to place the people in.
 
-This transformation applies to EVERY person who is standing in front of the camera and looking into the camera in the PERSON reference image - NOT to just one person. If several people are present, all of them are transformed together.
-
-
-FOREGROUND SUBJECTS ONLY
-
-The transformation applies ONLY to the person(s) standing in the FOREGROUND of the photo, directly in front of the camera and looking into it.
-
-Remove ALL other people from the result:
-- Anyone standing behind the foreground subjects, farther from the camera, partially visible, or otherwise in the BACKGROUND must be completely removed.
-- Do NOT keep, dress, transform, or preserve background people in any way.
-- Do NOT turn a background person into a foreground subject.
-- The final background must contain only the described ethnic setting and never any human figures.
+Apply the transformation to every participant posing for this photo. Keep couples and groups together,
+including participants in a second row or looking sideways. Exclude all bystanders from the scene.
 
 
 REFERENCE IMAGE 1 - PERSON (PRIMARY REFERENCE)
@@ -138,7 +140,7 @@ Never rotate any body.
 
 The generated image should clearly show the same people photographed by the camera.
 
-Do NOT add, duplicate or merge FOREGROUND subjects, and do NOT remove any FOREGROUND person who was facing the camera; the number of FOREGROUND people in the scene must stay exactly the same. Background people must be removed entirely and must never appear in the result.
+Keep the exact number of posing participants and preserve each as a distinct person. Exclude bystanders.
 
 
 OUTFIT REFERENCE(S) - TRADITIONAL COSTUME
@@ -246,7 +248,7 @@ Generate a seamless, ultra-photorealistic DSLR-quality photograph: every person 
 # ---------- Travel: selfie + background + merch ----------
 PROMPT_SELFIE_FILTER = """You are provided with exactly three reference images.
 
-This transformation applies ONLY to the people standing in the FOREGROUND and facing the camera in the PERSON reference - NOT to anyone else. If several FOREGROUND people are present, all of them are transformed together. Do NOT add, duplicate or merge FOREGROUND subjects, and do NOT remove any FOREGROUND person who faced the camera; the number of FOREGROUND people must stay exactly the same. ANY people in the BACKGROUND must be completely removed from the result; the location scenery is recreated without any human figures.
+Transform all people who are deliberately posing together. Preserve every participant and exclude all bystanders.
 
 REFERENCE IMAGE 1 - PERSON (PRIMARY REFERENCE)
 
@@ -449,7 +451,7 @@ The final result should resemble a collectible vintage tourist postcard illustra
 
 PROMPT_SELFIE_NO_FILTER = """You are provided with exactly three reference images.
 
-This transformation applies ONLY to the people standing in the FOREGROUND and facing the camera in the PERSON reference - NOT to anyone else. If several FOREGROUND people are present, all of them are transformed together. Do NOT add, duplicate or merge FOREGROUND subjects, and do NOT remove any FOREGROUND person who faced the camera; the number of FOREGROUND people must stay exactly the same. ANY people in the BACKGROUND must be completely removed from the result; the location scenery is recreated without any human figures.
+Transform all people who are deliberately posing together. Preserve every participant and exclude all bystanders.
 
 REFERENCE IMAGE 1 - PERSON (PRIMARY REFERENCE)
 
@@ -924,7 +926,7 @@ class OpenRouterImageProvider(ImageProvider):
             prompt = PROMPT_CULTURE
             if style.id == "costume-female-jewelry":
                 prompt = """You are provided with a PERSON reference and a JEWELRY reference.
-Preserve the person's identity, face, hair, clothing, body, pose, framing and background exactly.
+Preserve each participant's identity, face, hair, clothing, body and pose, as well as the framing and background.
 Add ONLY the authentic Sakha silver jewelry visible in the JEWELRY reference: the forehead ornament,
 long side earrings, chest necklace and layered silver pendants. The jewelry reference defines accessories
 only; do not copy its red dress, fur coat, hood, lighting or scenery. Do not change any garment or add a costume.
@@ -939,7 +941,7 @@ Make the jewelry fit naturally and remain sharply visible. Do not add people, te
             )
             if style.id == "lena-pillars-winter":
                 prompt = """Create a realistic winter portrait from the PERSON reference at the Lena Pillars in winter.
-Preserve the person's exact identity, natural pose and anatomy. Dress them in an ordinary warm winter jacket with
+Preserve each participant's exact identity, natural pose and anatomy. Dress everyone in an ordinary warm winter jacket with
 no logos, no branded merchandise and no reference jacket. Use only the BACKGROUND reference for the Lena Pillars
 location. Do not create a selfie pose, selfie arm or smartphone perspective. Do not add text or extra people.
 """
@@ -970,14 +972,18 @@ location. Do not create a selfie pose, selfie arm or smartphone perspective. Do 
                     {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{reference_b64}"}},
                 )
             if style.style_reference_image:
-                if style.id == "fashion":
+                if style.id == "anime":
+                    prompt = """Reference Image 1 (PERSON) defines the posing participants. Reference Image 2
+defines the exact anime style and three-view layout. Render the same participants in all three views.
+"""
+                elif style.id == "fashion":
                     prompt = """Create a realistic high-fashion editorial portrait from the PERSON reference.
 Use Reference Image 2 only for its avant-garde mirrored geometry, sculptural silver couture, dramatic studio light
 and composition. Create an inclusive look suitable for any person: adapt the couture silhouette, garment cut,
-styling and accessories naturally to the person's own presentation without feminizing, masculinizing or changing
+styling and accessories naturally to each participant's own presentation without feminizing, masculinizing or changing
 their identity. Prefer strong unisex tailoring and sculptural outerwear when gendered styling is not clearly
 appropriate. Add authentic Yakut/Sakha geometric ornament and restrained silver details to the garment. Preserve
-the person's exact face, hairstyle, body and identity. Keep real skin, natural anatomy and photographic materials.
+each participant's exact face, hairstyle, body and identity. Keep real skin, natural anatomy and photographic materials.
 Do not make it anime, animated, cartoon, 3D, painted or illustrated. Do not copy the reference model's face, gender
 presentation, exact garment, text, logos or watermark.
 """
@@ -1023,15 +1029,19 @@ clean anatomy, natural hands and print-ready detail. Do not add text, logos, wat
         # This invariant is appended to every provider branch and every style,
         # so no theme-specific prompt can accidentally weaken face preservation.
         prompt += IDENTITY_LOCK
+        if style.id == "anime":
+            prompt += "\nPreserve the three reference views. Only the tiny chibi inset uses exaggerated head-to-body proportions; the main portrait and full-body figure retain natural proportions."
+        else:
+            prompt += "\nShow each posing participant only once per image or strip cell."
 
         if six_frame_sheet:
             prompt += """
 
 OUTPUT LAYOUT — FOLLOW EXACTLY
-Create ONE finished vertical 2:3 print sheet from the single person reference in ONE generation.
+Create ONE finished vertical 2:3 print sheet from the group or person reference in ONE generation.
 The sheet must contain exactly SIX distinct square photos arranged edge-to-edge in a precise 2-column by 3-row grid.
 Generate a different natural pose, expression, crop or camera angle in every cell while preserving the exact same
-person, identity, face, clothing theme and visual style in all six cells. Each cell must look like a separate photo,
+participants, identities, faces, clothing theme and visual style in all six cells. Each cell must look like a separate photo,
 not a crop of one larger scene. Fill the entire canvas. Use no gaps, margins, frames, captions, logos or text.
 Keep every face safely inside its square cell. The vertical division must be exactly centered so the sheet can be
 cut into two equal photo strips, each containing three square photos.

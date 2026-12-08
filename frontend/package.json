@@ -4,8 +4,11 @@
   "main": "electron/main.js",
   "scripts": {
     "dev": "next dev",
+    "dev:all": "node scripts/dev-all.mjs",
     "build": "next build",
     "start": "next start",
+    "prod": "node scripts/start-booth.mjs",
+    "prod:web": "BOOTH_WEB=1 node scripts/start-booth.mjs",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "desktop": "npm run build && electron . --no-sandbox",

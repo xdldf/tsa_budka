@@ -68,6 +68,7 @@ class GenerateRequest(BaseModel):
 
 class PrintRequest(BaseModel):
     job_id: UUID
+    copies: int = Field(default=1, strict=True, ge=1, le=99)
 
 
 class JobResponse(BaseModel):

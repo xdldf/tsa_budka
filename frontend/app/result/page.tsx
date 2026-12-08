@@ -73,7 +73,7 @@ export default function ResultPage() {
     }
   };
 
-  const print = async () => {
+  const print = async (copies: number) => {
     if (printLock.current || shareLock.current || regenerateLock.current) return;
     if (!jobId) {
       setPrintMessage("Не найдено готовое фото. Создайте новый вариант.");
@@ -106,12 +106,12 @@ export default function ResultPage() {
         }, 1000);
       } else finish();
     };
-    try { showStatus(await api.print(jobId)); }
+    try { showStatus(await api.print(jobId, copies)); }
     catch (error) {
       if (mounted.current) setPrintMessage(error instanceof Error ? error.message : "Не удалось отправить фото.");
       finish();
     }
   };
 
-  return <main className="booth-shell"><HomeButton /><Result imageUrl={resultUrl} printLabel={mode === "stickerpack" ? "Распечатать стикерпак" : "Печать"} imageAlt={mode === "stickerpack" ? "Индивидуальный стикерпак A5" : "Сгенерированное фото"} isRegenerating={isRegenerating} isPrinting={isPrinting} printMessage={printMessage} isSharing={isSharing} shareMessage={shareMessage} onPrint={() => void print()} onRegenerate={() => void regenerate()} onShareQr={() => void shareAndShowQr()} /></main>;
+  return <main className="booth-shell"><HomeButton /><Result key={resultUrl} imageUrl={resultUrl} printLabel={mode === "stickerpack" ? "Распечатать стикерпак" : "Печать"} imageAlt={mode === "stickerpack" ? "Индивидуальный стикерпак A5" : "Сгенерированное фото"} isRegenerating={isRegenerating} isPrinting={isPrinting} printMessage={printMessage} isSharing={isSharing} shareMessage={shareMessage} onPrint={(copies) => void print(copies)} onRegenerate={() => void regenerate()} onShareQr={() => void shareAndShowQr()} /></main>;
 }
