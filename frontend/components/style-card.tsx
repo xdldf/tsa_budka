@@ -1,14 +1,11 @@
 "use client";
 
-import { Camera } from "lucide-react";
 import { PhotoChoice } from "@/components/photo-choice";
 import { api } from "@/services/api";
 import type { Gender, Style } from "@/types";
 
 export function StyleCard({ style, gender, selected, onSelect }: { style: Style; gender?: Gender; selected: boolean; onSelect: () => void }) {
-  if (style.id === "original") return <button className={`theme-card ${selected ? "theme-card-selected" : ""}`} style={{ "--theme-color": style.preview_color } as React.CSSProperties} onClick={onSelect}>
-    <span className="theme-orbit" /><Camera className="theme-gem" /><strong>{style.name}</strong><small>{style.description}</small>
-  </button>;
+  if (style.id === "original") return <PhotoChoice src={null} label={style.name} selected={selected} onSelect={onSelect} />;
   let previewUrl: string | null = null;
   if (style.preview_image) {
     previewUrl = api.imageUrl(`/static/style-references/${style.preview_image}`);
