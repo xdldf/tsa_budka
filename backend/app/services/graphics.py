@@ -154,13 +154,14 @@ def apply_frame(image_path: Path, photo_format: str) -> None:
     with Image.open(image_path) as source, Image.open(frame_path) as frame:
         photo = source.convert("RGB")
         overlay = frame.convert("RGBA")
-        canvas = Image.new("RGB", overlay.size)
+        canvas = Image.new("RGB", overlay.size, "white")
         if photo_format == "double_strip":
-            for column, box in enumerate(((26, 76, 578, 1572), (623, 76, 1175, 1572))):
+            windows = [(23, 76, 578, 1572), (623, 76, 1178, 1572)]
+            for column, box in enumerate(windows):
                 strip = photo.crop((column * photo.width // 2, 0, (column + 1) * photo.width // 2, photo.height))
                 canvas.paste(ImageOps.fit(strip, (box[2] - box[0], box[3] - box[1]), Image.Resampling.LANCZOS), box[:2])
         else:
-            box = (82, 100, 1118, 1526) if photo_format == "portrait" else (138, 73, 1062, 997)
+            box = (46, 76, 1155, 1770) if photo_format == "portrait" else (138, 68, 1062, 991)
             canvas.paste(ImageOps.fit(photo, (box[2] - box[0], box[3] - box[1]), Image.Resampling.LANCZOS), box[:2])
         canvas.paste(overlay, (0, 0), overlay)
         canvas.save(image_path, "PNG", dpi=(300, 300))

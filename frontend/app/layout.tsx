@@ -2,11 +2,11 @@ import "./globals.css";
 import { Providers } from "./providers";
 
 export const metadata = {
-  title: "Цифровой алмаз — ИИ-фотобудка",
-  description: "ИИ-фотобудка форума «Цифровой алмаз»",
-  applicationName: "Цифровой алмаз",
+  title: "ИИ-фотобудка",
+  description: "Интерактивная фотобудка",
+  applicationName: "ИИ-фотобудка",
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, title: "Цифровой алмаз", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Фотобудка", statusBarStyle: "black-translucent" },
 };
 
 export const viewport = { themeColor: "#061558" };

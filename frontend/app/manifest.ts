@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Цифровой алмаз — ИИ-фотобудка",
-    short_name: "Цифровой алмаз",
-    description: "ИИ-фотобудка форума «Цифровой алмаз»",
+    name: "ИИ-фотобудка",
+    short_name: "Фотобудка",
+    description: "Интерактивная фотобудка",
     start_url: "/",
     display: "standalone",
     background_color: "#07111f",

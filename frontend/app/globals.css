@@ -181,46 +181,6 @@ body { background: var(--ca-navy); color: var(--ca-white); font-family: "Furore"
   background: var(--ca-navy);
   color: var(--ca-white);
 }
-.booth-shell::before,
-.booth-shell.diamond-shell::before {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: auto;
-  height: auto;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  opacity: .48;
-  background-color: transparent;
-  background-image: url("/brand/pattern-forum-mark.png");
-  background-position: 27vw 22vh;
-  background-repeat: no-repeat;
-  background-size: 72vw 72vh;
-  filter: drop-shadow(0 0 12px #526aff40);
-  content: "";
-  pointer-events: none;
-}
-.booth-shell::after {
-  position: fixed;
-  top: 18px;
-  left: 24px;
-  z-index: 19;
-  width: 330px;
-  height: 80px;
-  background: url("/brand/logo-mark-white.png") left center / 80px auto no-repeat;
-  padding: 7px 0 0 96px;
-  color: var(--ca-white);
-  content: "ФЕДЕРАЛЬНЫЙ ФОРУМ\AЦИФРОВОЙ АЛМАЗ\AЯКУТСК 2026";
-  font-family: "Furore", sans-serif;
-  font-size: 11px;
-  line-height: 1.38;
-  letter-spacing: .01em;
-  white-space: pre;
-  pointer-events: none;
-}
-.kiosk-screen,
-.kiosk-screen-portrait { padding-top: 78px; }
 .kiosk-screen header h1,
 .event-kicker,
 .format-card strong,
