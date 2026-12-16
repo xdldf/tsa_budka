@@ -40,7 +40,7 @@ cp frontend/.env.example frontend/.env.local
 ```env
 IMAGE_PROVIDER=openrouter
 OPENROUTER_API_KEY=sk-or-v1-...
-OPENROUTER_MODEL=openai/gpt-image-2
+OPENROUTER_MODEL=openai/gpt-image-2.6-sunburst
 ```
 
 Для быстрого теста без ключа оставьте `IMAGE_PROVIDER=demo` (локальная обработка).

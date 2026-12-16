@@ -28,9 +28,9 @@ services:
       dockerfile: Dockerfile.kiosk
     environment:
       DISPLAY: ${DISPLAY:-:0}
-      IMAGE_PROVIDER: ${IMAGE_PROVIDER:-demo}
+      IMAGE_PROVIDER: ${IMAGE_PROVIDER:-openrouter}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
-      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-openai/gpt-image-2}
+      OPENROUTER_MODEL: openai/gpt-image-2.6-sunburst
       SAVED_DIR: ${SAVED_DIR:-/app/backend/saved_photos}
       ELECTRON_EXTRA_FLAGS: ${ELECTRON_EXTRA_FLAGS:-}
     devices:

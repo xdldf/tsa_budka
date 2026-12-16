@@ -42,8 +42,8 @@ COPY frontend/node_modules/electron/path.txt /app/frontend/node_modules/electron
 COPY kiosk-entrypoint.sh /app/entrypoint.sh
 RUN chmod +x /app/entrypoint.sh
 
-ENV IMAGE_PROVIDER=demo \
-    OPENROUTER_MODEL=openai/gpt-image-2 \
+ENV IMAGE_PROVIDER=openrouter \
+    OPENROUTER_MODEL=openai/gpt-image-2.6-sunburst \
     STORAGE_DIR=/tmp/ai-photo-booth
 
 EXPOSE 8000 3000

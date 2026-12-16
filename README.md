@@ -45,7 +45,7 @@ Open `http://localhost:3000`. The API runs on `http://localhost:8000`.
 ```env
 IMAGE_PROVIDER=openrouter
 OPENROUTER_API_KEY=your_key
-OPENROUTER_MODEL=openai/gpt-image-2
+OPENROUTER_MODEL=openai/gpt-image-2.6-sunburst
 ```
 
 ## Desktop kiosk (production)

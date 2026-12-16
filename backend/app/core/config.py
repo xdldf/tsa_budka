@@ -1,3 +1,4 @@
+from typing import Literal
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -5,9 +6,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     app_name: str = "AI Photo Booth API"
     storage_dir: Path = Path("/tmp/ai-photo-booth")
-    image_provider: str = "demo"
+    image_provider: str = "openrouter"
     openrouter_api_key: str | None = None
-    openrouter_model: str = "openai/gpt-image-2"
+    openrouter_model: Literal["openai/gpt-image-2.6-sunburst"] = "openai/gpt-image-2.6-sunburst"
     job_max_attempts: int = 3
     cleanup_max_age_hours: int = 24
     saved_dir: Path = Path("saved_photos")
