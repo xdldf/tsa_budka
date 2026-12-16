@@ -9,7 +9,7 @@ from uuid import UUID, uuid4
 
 from app.core.config import Settings
 from app.models import Job, JobResponse, JobState, PhotoFormat, ProductType
-from app.services.graphics import apply_frame, compose_stickerpack, normalize_to_format
+from app.services.graphics import apply_frame, compose_double_strip, compose_stickerpack, normalize_to_format
 from app.services.image_provider import ImageProvider
 from app.services.storage import StorageService
 from app.services.styles import get_style
@@ -68,7 +68,13 @@ class JobManager:
                 output = self.storage.root / f"{result_id}.png"
                 source = sources[0]
                 assert source is not None
-                if job.product_type == ProductType.STICKERPACK:
+                if job.product_type == ProductType.PHOTO and style and style.id == "original":
+                    if job.photo_format == PhotoFormat.DOUBLE_STRIP:
+                        compose_double_strip([source] * 6, output)
+                    else:
+                        output = self.storage.root / f"{result_id}{source.suffix or '.jpg'}"
+                        shutil.copyfile(source, output)
+                elif job.product_type == ProductType.STICKERPACK:
                     portrait = self.storage.root / f"{result_id}-portrait.jpg"
                     try:
                         await self.provider.generate_sticker_portrait(source, portrait)

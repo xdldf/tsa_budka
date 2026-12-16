@@ -23,7 +23,8 @@ def request(method: str, path: str, **kwargs) -> httpx.Response:
 def test_health_and_theme_catalog() -> None:
     assert request("GET", "/health").json() == {"status": "ok"}
     styles = request("GET", "/styles").json()
-    assert len(styles) == 20
+    assert len({style["id"] for style in styles}) == len(styles)
+    assert "retro" in {style["id"] for style in styles}
     assert {style["id"] for style in styles} >= {"costume-male-botur", "lena-pillars-winter", "anime", "postcard-soviet"}
     assert not next(style for style in styles if style["id"] == "postcard-soviet")["supports_double_strip"]
 

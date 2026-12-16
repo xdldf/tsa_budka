@@ -908,7 +908,28 @@ class OpenRouterImageProvider(ImageProvider):
 
         await asyncio.sleep(0)
 
-        if style.category == "culture":
+        if style.id == "retro":
+            background_path = self._pick(style, None)
+            person_b64, background_b64 = await asyncio.gather(
+                asyncio.to_thread(to_b64, source),
+                asyncio.to_thread(to_b64, background_path),
+            )
+            input_references = [
+                {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{person_b64}"}},
+                {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{background_b64}"}},
+            ]
+            prompt = """Create a photorealistic photobooth portrait inspired by the lavish 1920s cinematic aesthetic of
+The Great Gatsby (2013). Reference Image 1 supplies all posing participants and their identities and poses.
+Dress every participant in elegant, age-appropriate period evening clothing. Use tailored black or ivory tuxedos,
+white dress shirts and bow ties for masculine eveningwear. Use elegant beaded Art Deco dresses, pearls and
+tasteful hair accessories for feminine eveningwear. Adapt the garments to each person's own presentation and body.
+Reference Image 2 supplies the setting only. Place everyone together in its opulent Art Deco ballroom with
+crystal chandeliers, gold geometric columns and polished marble. Match its warm cinematic lighting, perspective
+and realistic contact shadows. Keep the faces clearly visible, natural and recognizable. Preserve the number
+of posing participants, their facial features, age, body proportions and natural poses. No extra people, text,
+logos, watermarks, borders or collage. Render realistic fabric, skin and anatomy.
+"""
+        elif style.category == "culture":
             outfit_paths = self._culture_outfits(style)
             background_path = self._culture_background(style)
             refs_to_encode = [source] + outfit_paths
