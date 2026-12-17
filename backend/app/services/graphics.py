@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from PIL import Image, ImageOps
@@ -147,9 +148,39 @@ def apply_footer(image_path: Path) -> None:
         composite.convert("RGB").save(image_path, "PNG", dpi=(cfg.print.dpi, cfg.print.dpi))
 
 
+def _apply_telegram_frame(image_path: Path, photo_format: str, frame_path: Path) -> None:
+    """Place photos beneath the transparent openings of the supplied artwork."""
+    with Image.open(image_path) as source, Image.open(frame_path) as frame:
+        photo = source.convert("RGB")
+        overlay = frame.convert("RGBA")
+        canvas = Image.new("RGB", overlay.size, "#0F1D30")
+        if photo_format == "double_strip":
+            for column in range(2):
+                left = 22 + column * 600
+                for row in range(3):
+                    top = 64 + round(row * 1495 / 3)
+                    bottom = 64 + round((row + 1) * 1495 / 3)
+                    cell = photo.crop((column * photo.width // 2, row * photo.height // 3,
+                                       (column + 1) * photo.width // 2, (row + 1) * photo.height // 3))
+                    bleed = round(min(cell.size) * 0.01)
+                    cell = cell.crop((bleed, bleed, cell.width - bleed, cell.height - bleed))
+                    canvas.paste(ImageOps.fit(cell, (556, bottom - top), Image.Resampling.LANCZOS),
+                                 (left, top))
+
+        else:
+            box = (56, 90, 1144, 1553) if photo_format == "portrait" else (152, 90, 1048, 1019)
+            canvas.paste(ImageOps.fit(photo, (box[2] - box[0], box[3] - box[1]),
+                                      Image.Resampling.LANCZOS), box[:2])
+        canvas.paste(overlay, (0, 0), overlay)
+        canvas.save(image_path, "PNG", dpi=(300, 300))
+
+
 def apply_frame(image_path: Path, photo_format: str) -> None:
     """Place the generated image inside the selected event frame."""
     frames = Path(__file__).resolve().parent.parent / "assets" / "frames"
+    if os.environ.get("BOOTH_FRAME_SET", "telegram") == "telegram":
+        _apply_telegram_frame(image_path, photo_format, frames / "telegram" / f"{photo_format}.png")
+        return
     frame_path = frames / f"{photo_format}.png"
     with Image.open(image_path) as source, Image.open(frame_path) as frame:
         photo = source.convert("RGB")

@@ -86,7 +86,11 @@ class JobManager:
                     is_six_frame_sheet = job.photo_format == PhotoFormat.DOUBLE_STRIP
                     aspect = "1:1" if job.photo_format == PhotoFormat.SQUARE else "2:3"
                     await self.provider.generate(source, style, output, aspect, six_frame_sheet=is_six_frame_sheet)
-                    normalize_to_format(output, PhotoFormat.PORTRAIT if is_six_frame_sheet else job.photo_format)
+                    # Split a six-photo sheet at its original cell boundaries.
+                    # Cropping the entire sheet first can move the grid relative
+                    # to the individual photos and put frame edges over them.
+                    if not is_six_frame_sheet:
+                        normalize_to_format(output, job.photo_format)
                     apply_frame(output, job.photo_format)
                 if self.events[job.id].is_set():
                     output.unlink(missing_ok=True)

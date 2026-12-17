@@ -9,7 +9,7 @@ export const metadata = {
   appleWebApp: { capable: true, title: "Фотобудка", statusBarStyle: "black-translucent" },
 };
 
-export const viewport = { themeColor: "#061558" };
+export const viewport = { themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="ru"><body><Providers>{children}</Providers></body></html>;
