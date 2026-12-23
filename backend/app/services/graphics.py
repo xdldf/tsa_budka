@@ -155,20 +155,16 @@ def _apply_telegram_frame(image_path: Path, photo_format: str, frame_path: Path)
         overlay = frame.convert("RGBA")
         canvas = Image.new("RGB", overlay.size, "#0F1D30")
         if photo_format == "double_strip":
-            for column in range(2):
-                left = 22 + column * 600
+            for column, (left, right) in enumerate(((19, 578), (622, 1181))):
                 for row in range(3):
-                    top = 64 + round(row * 1495 / 3)
-                    bottom = 64 + round((row + 1) * 1495 / 3)
+                    top = 76 + round(row * (1569 - 76) / 3)
+                    bottom = 76 + round((row + 1) * (1569 - 76) / 3)
                     cell = photo.crop((column * photo.width // 2, row * photo.height // 3,
                                        (column + 1) * photo.width // 2, (row + 1) * photo.height // 3))
-                    bleed = round(min(cell.size) * 0.01)
-                    cell = cell.crop((bleed, bleed, cell.width - bleed, cell.height - bleed))
-                    canvas.paste(ImageOps.fit(cell, (556, bottom - top), Image.Resampling.LANCZOS),
+                    canvas.paste(ImageOps.fit(cell, (right - left, bottom - top), Image.Resampling.LANCZOS),
                                  (left, top))
-
         else:
-            box = (56, 90, 1144, 1553) if photo_format == "portrait" else (152, 90, 1048, 1019)
+            box = (45, 76, 1159, 1576) if photo_format == "portrait" else (137, 68, 1061, 990)
             canvas.paste(ImageOps.fit(photo, (box[2] - box[0], box[3] - box[1]),
                                       Image.Resampling.LANCZOS), box[:2])
         canvas.paste(overlay, (0, 0), overlay)
